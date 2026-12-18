@@ -8,11 +8,11 @@ use app\enums\AdjustmentStatus;
 use app\models\inventory\Adjustment;
 use app\models\inventory\AdjustmentItem;
 use app\models\inventory\Material;
-use app\models\inventory\Unit;
 use app\models\inventory\Warehouse;
 use app\services\inventory\AdjustmentCompensationService;
 use app\services\inventory\AdjustmentPostingService;
 use app\services\inventory\InventoryException;
+use app\services\inventory\UnitRegistry;
 use Yii;
 use app\modules\admin\models\inventory\AdjustmentSearch;
 use yii\filters\VerbFilter;
@@ -166,6 +166,7 @@ class AdjustmentController extends AdminController
      */
     private function saveWithItems(Adjustment $model, array $itemRows, bool $isNew): bool
     {
+        UnitRegistry::ensureDbRows();
         $tx = Yii::$app->db->beginTransaction();
         try {
             if (!$model->save()) {
@@ -251,7 +252,7 @@ class AdjustmentController extends AdminController
      */
     private function unitList(): array
     {
-        return ArrayHelper::map(Unit::find()->orderBy('name')->all(), 'id', 'short_name');
+        return UnitRegistry::dropdownList();
     }
 
     /**

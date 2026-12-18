@@ -60,7 +60,7 @@ class UnitController extends AdminController
 
         return $this->render('update', [
             'model' => $model,
-            'baseUnits' => $this->baseUnitList(),
+            'baseUnits' => $this->baseUnitList($model->id),
         ]);
     }
 
@@ -79,9 +79,17 @@ class UnitController extends AdminController
     /**
      * @return array<int, string>
      */
-    private function baseUnitList(): array
+    private function baseUnitList(?int $excludeId = null): array
     {
-        return ArrayHelper::map(Unit::find()->orderBy('name')->all(), 'id', 'short_name');
+        $query = Unit::find()
+            ->where(['base_unit_id' => null])
+            ->orderBy('name');
+
+        if ($excludeId !== null) {
+            $query->andWhere(['<>', 'id', $excludeId]);
+        }
+
+        return ArrayHelper::map($query->all(), 'id', 'short_name');
     }
 
     private function findModel(int $id): Unit

@@ -7,11 +7,11 @@ namespace app\modules\admin\controllers;
 use app\models\inventory\Material;
 use app\models\inventory\Recipe;
 use app\models\inventory\RecipeItem;
-use app\models\inventory\Unit;
 use app\models\inventory\Warehouse;
 use app\services\inventory\InventoryException;
 use app\services\inventory\RecipeBatchConfig;
 use app\services\inventory\RecipeVersionService;
+use app\services\inventory\UnitRegistry;
 use Yii;
 use app\modules\admin\models\inventory\RecipeSearch;
 use yii\filters\VerbFilter;
@@ -69,6 +69,7 @@ class RecipeController extends AdminController
             $itemRows = $this->loadItemRows(Yii::$app->request->post('RecipeItem', []));
             if ($model->validate() && $this->validateItems($itemRows)) {
                 try {
+                    UnitRegistry::ensureDbRows();
                     $service = new RecipeVersionService();
                     $recipe = $service->createVersion($model->getAttributes(), $this->itemsPayload($itemRows));
                     Yii::$app->session->setFlash('success', 'Рецепт создан.');
@@ -109,6 +110,7 @@ class RecipeController extends AdminController
             RecipeBatchConfig::applyOutputDefaults($model);
             $itemRows = $this->loadItemRows(Yii::$app->request->post('RecipeItem', []));
             if ($model->validate() && $this->validateItems($itemRows)) {
+                UnitRegistry::ensureDbRows();
                 $tx = Yii::$app->db->beginTransaction();
                 try {
                     if (!$model->save()) {
@@ -157,6 +159,7 @@ class RecipeController extends AdminController
             $itemRows = $this->loadItemRows(Yii::$app->request->post('RecipeItem', []));
             if ($model->validate() && $this->validateItems($itemRows)) {
                 try {
+                    UnitRegistry::ensureDbRows();
                     $service = new RecipeVersionService();
                     $recipe = $service->publishNewVersion(
                         $id,
@@ -282,13 +285,7 @@ class RecipeController extends AdminController
 
     private function defaultKgUnitId(): int
     {
-        $id = Unit::find()->select('id')->where(['short_name' => 'кг'])->scalar();
-        if ($id !== false && $id !== null) {
-            return (int) $id;
-        }
-        $id = Unit::find()->select('id')->orderBy(['id' => SORT_ASC])->scalar();
-
-        return (int) $id;
+        return UnitRegistry::kgId();
     }
 
     /**
@@ -318,7 +315,7 @@ class RecipeController extends AdminController
      */
     private function unitList(): array
     {
-        return ArrayHelper::map(Unit::find()->orderBy('name')->all(), 'id', 'short_name');
+        return UnitRegistry::dropdownList();
     }
 
     /**

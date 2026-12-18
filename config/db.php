@@ -1,11 +1,8 @@
 <?php
-
-$env = getenv('YII_ENV') ?: 'prod';
-
-$file = __DIR__ . "/db-{$env}.php";
-
-if (!is_file($file)) {
-    throw new \yii\base\InvalidConfigException("DB config not found: {$file}");
-}
-
-return require $file;
+return [
+    'class'    => 'yii\db\Connection',
+    'dsn'      => 'mysql:host=db;port=3306;dbname=mydb;charset=utf8mb4',
+    'username' => 'user',
+    'password' => 'password',
+    'charset'  => 'utf8mb4',
+];

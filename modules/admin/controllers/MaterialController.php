@@ -6,9 +6,9 @@ namespace app\modules\admin\controllers;
 
 use app\models\inventory\Material;
 use app\models\inventory\MaterialCategory;
-use app\models\inventory\Unit;
 use app\models\inventory\Warehouse;
 use app\modules\admin\models\inventory\MaterialSearch;
+use app\services\inventory\UnitRegistry;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
 use yii\web\NotFoundHttpException;
@@ -40,10 +40,13 @@ class MaterialController extends AdminController
     public function actionCreate(): Response|string
     {
         $model = new Material(['is_active' => true]);
-        if ($model->load($this->request->post()) && $model->save()) {
-            $this->flashSaved('Материал создан.');
+        if ($model->load($this->request->post())) {
+            UnitRegistry::ensureDbRows();
+            if ($model->save()) {
+                $this->flashSaved('Материал создан.');
 
-            return $this->redirect(['view', 'id' => $model->id]);
+                return $this->redirect(['view', 'id' => $model->id]);
+            }
         }
 
         return $this->render('create', ['model' => $model] + $this->formLists());
@@ -52,10 +55,13 @@ class MaterialController extends AdminController
     public function actionUpdate(int $id): Response|string
     {
         $model = $this->findModel($id);
-        if ($model->load($this->request->post()) && $model->save()) {
-            $this->flashSaved('Материал обновлён.');
+        if ($model->load($this->request->post())) {
+            UnitRegistry::ensureDbRows();
+            if ($model->save()) {
+                $this->flashSaved('Материал обновлён.');
 
-            return $this->redirect(['view', 'id' => $model->id]);
+                return $this->redirect(['view', 'id' => $model->id]);
+            }
         }
 
         return $this->render('update', ['model' => $model] + $this->formLists());
@@ -80,7 +86,7 @@ class MaterialController extends AdminController
     {
         return [
             'categories' => ArrayHelper::map(MaterialCategory::find()->orderBy('name')->all(), 'id', 'name'),
-            'units' => ArrayHelper::map(Unit::find()->orderBy('name')->all(), 'id', 'short_name'),
+            'units' => UnitRegistry::dropdownList(),
             'warehouses' => ArrayHelper::map(Warehouse::find()->orderBy('name')->all(), 'id', 'name'),
         ];
     }

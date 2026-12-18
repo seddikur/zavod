@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace app\services\inventory;
 
 use app\models\inventory\Recipe;
-use app\models\inventory\Unit;
 use Yii;
 
 /**
@@ -29,13 +28,7 @@ final class RecipeBatchConfig
 
     public static function kgUnitId(): int
     {
-        $id = Unit::find()->select('id')->where(['short_name' => 'кг'])->scalar();
-        if ($id !== false && $id !== null) {
-            return (int) $id;
-        }
-        $id = Unit::find()->select('id')->orderBy(['id' => SORT_ASC])->scalar();
-
-        return (int) $id;
+        return UnitRegistry::kgId();
     }
 
     public static function applyOutputDefaults(Recipe $recipe): void

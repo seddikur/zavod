@@ -12,7 +12,7 @@ use yii\bootstrap5\Html;
 <div class="row g-3">
     <div class="col-md-6"><?= $form->field($model, 'name')->textInput() ?></div>
     <div class="col-md-6"><?= $form->field($model, 'short_name')->textInput() ?></div>
-    <div class="col-md-6"><?= $form->field($model, 'base_unit_id')->dropDownList($baseUnits, ['class' => 'form-select', 'prompt' => '— базовая (кг) —']) ?></div>
+    <div class="col-md-6"><?= $form->field($model, 'base_unit_id')->dropDownList($baseUnits, ['class' => 'form-select', 'prompt' => '— нет (сама является базовой) —']) ?></div>
     <div class="col-md-6"><?= $form->field($model, 'factor')->textInput() ?></div>
 </div>
 <div class="d-flex gap-2 mt-4">

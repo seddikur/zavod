@@ -8,4 +8,5 @@ return [
     'senderName' => 'Example.com mailer',
     'site' => require __DIR__ . '/site-texts.php',
     'inventory' => require __DIR__ . '/inventory.php',
+    'units' => require __DIR__ . '/units.php',
 ];

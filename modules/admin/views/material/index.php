@@ -6,6 +6,9 @@ declare(strict_types=1);
 /** @var app\modules\admin\models\inventory\MaterialSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
+use app\models\inventory\Material;
+use app\services\inventory\UnitRegistry;
+
 $this->title = 'Материалы';
 
 echo $this->render('/_partials/inventory-crud-index', [
@@ -19,7 +22,11 @@ echo $this->render('/_partials/inventory-crud-index', [
         'code',
         'name',
         'category_id',
-        'unit_id',
+        [
+            'attribute' => 'unit_id',
+            'filter' => UnitRegistry::dropdownList(),
+            'value' => static fn (Material $m): string => UnitRegistry::shortName((int) $m->unit_id),
+        ],
         'is_active:boolean',
     ],
 ]);

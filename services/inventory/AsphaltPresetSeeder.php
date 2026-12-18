@@ -71,31 +71,19 @@ final class AsphaltPresetSeeder
      */
     private function insertUnits(\yii\db\Connection $db): array
     {
-        $db->createCommand()->insert('{{%units}}', [
-            'name' => 'Килограмм',
-            'short_name' => 'кг',
-            'base_unit_id' => null,
-            'factor' => '1',
-        ])->execute();
-        $kgId = (int) $db->getLastInsertID();
+        $map = [];
+        foreach (UnitRegistry::all() as $id => $unit) {
+            $db->createCommand()->insert('{{%units}}', [
+                'id' => (int) $id,
+                'name' => $unit['name'],
+                'short_name' => $unit['short_name'],
+                'base_unit_id' => $unit['base_unit_id'],
+                'factor' => $unit['factor'],
+            ])->execute();
+            $map[$unit['code']] = (int) $id;
+        }
 
-        $db->createCommand()->insert('{{%units}}', [
-            'name' => 'Тонна',
-            'short_name' => 'т',
-            'base_unit_id' => $kgId,
-            'factor' => '1000',
-        ])->execute();
-        $tId = (int) $db->getLastInsertID();
-
-        $db->createCommand()->insert('{{%units}}', [
-            'name' => 'Кубический метр',
-            'short_name' => 'м³',
-            'base_unit_id' => $kgId,
-            'factor' => '1',
-        ])->execute();
-        $m3Id = (int) $db->getLastInsertID();
-
-        return ['kg' => $kgId, 't' => $tId, 'm3' => $m3Id];
+        return $map;
     }
 
     /**

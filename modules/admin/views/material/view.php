@@ -5,6 +5,8 @@ declare(strict_types=1);
 /** @var yii\web\View $this */
 /** @var app\models\inventory\Material $model */
 
+use app\services\inventory\UnitRegistry;
+
 $this->title = $model->name;
 
 echo $this->render('/_partials/inventory-entity-view', [
@@ -17,7 +19,10 @@ echo $this->render('/_partials/inventory-entity-view', [
         'code',
         'name',
         'category_id',
-        'unit_id',
+        [
+            'attribute' => 'unit_id',
+            'value' => UnitRegistry::shortName((int) $model->unit_id),
+        ],
         'default_warehouse_id',
         'is_active:boolean',
         ['attribute' => 'created_at', 'format' => ['datetime', 'php:d.m.Y H:i']],

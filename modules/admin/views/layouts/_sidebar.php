@@ -43,12 +43,6 @@ $items = [
         'controller' => 'warehouse',
     ],
     [
-        'label' => 'Единицы',
-        'icon' => 'straighten',
-        'url' => ['/admin/unit/index'],
-        'controller' => 'unit',
-    ],
-    [
         'label' => 'Покупатели',
         'icon' => 'store',
         'url' => ['/admin/customer/index'],

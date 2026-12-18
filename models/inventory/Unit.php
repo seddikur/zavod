@@ -25,7 +25,7 @@ class Unit extends ActiveRecord
         return [
             [['name', 'short_name', 'factor'], 'required'],
             [['base_unit_id'], 'integer'],
-            [['factor'], 'number', 'min' => 0.01],
+            [['factor'], 'number', 'min' => 0.0001],
             [['name'], 'string', 'max' => 50],
             [['short_name'], 'string', 'max' => 10],
         ];

@@ -9,11 +9,11 @@ use app\models\inventory\Material;
 use app\models\inventory\Receipt;
 use app\models\inventory\ReceiptItem;
 use app\models\inventory\Supplier;
-use app\models\inventory\Unit;
 use app\models\inventory\Warehouse;
 use app\services\inventory\InventoryException;
 use app\services\inventory\ReceiptPostingService;
 use app\services\inventory\ReversalService;
+use app\services\inventory\UnitRegistry;
 use Yii;
 use app\modules\admin\models\inventory\ReceiptSearch;
 use yii\filters\VerbFilter;
@@ -169,6 +169,7 @@ class ReceiptController extends AdminController
      */
     private function saveWithItems(Receipt $model, array $itemRows, bool $isNew): bool
     {
+        UnitRegistry::ensureDbRows();
         $tx = Yii::$app->db->beginTransaction();
         try {
             if (!$model->save()) {
@@ -259,7 +260,7 @@ class ReceiptController extends AdminController
      */
     private function unitList(): array
     {
-        return ArrayHelper::map(Unit::find()->orderBy('name')->all(), 'id', 'short_name');
+        return UnitRegistry::dropdownList();
     }
 
     /**

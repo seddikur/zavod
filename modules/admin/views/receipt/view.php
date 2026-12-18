@@ -7,6 +7,7 @@ declare(strict_types=1);
 /** @var app\models\inventory\ReceiptItem[] $items */
 
 use app\enums\DocumentStatus;
+use app\services\inventory\UnitRegistry;
 use yii\bootstrap5\Html;
 use yii\widgets\DetailView;
 
@@ -52,7 +53,7 @@ $canReverse = $model->status === DocumentStatus::Posted->value && $model->revers
 </div>
 <ul class="list-group mt-4 mx-3 mb-3">
     <?php foreach ($items as $item): ?>
-        <li class="list-group-item">Материал #<?= (int) $item->material_id ?>: <?= Html::encode($item->quantity) ?> кг</li>
+        <li class="list-group-item">Материал #<?= (int) $item->material_id ?>: <?= Html::encode($item->quantity) ?> <?= Html::encode(UnitRegistry::shortName((int) $item->unit_id)) ?></li>
     <?php endforeach; ?>
 </ul>
 <?php if ($canReverse): ?>
