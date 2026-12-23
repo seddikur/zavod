@@ -3,7 +3,7 @@
 use yii\db\Migration;
 
 /**
- * Этап 6: корректировки остатков (Основа.md §6).
+ * Этап 6: корректировки остатков (без складов).
  */
 class m261127_210000_create_adjustments_tables extends Migration
 {
@@ -18,7 +18,6 @@ class m261127_210000_create_adjustments_tables extends Migration
             'id' => $this->bigPrimaryKey()->unsigned(),
             'doc_number' => $this->string(50)->notNull(),
             'doc_date' => $this->date()->notNull(),
-            'warehouse_id' => $this->bigInteger()->unsigned()->notNull(),
             'reason' => $this->text()->notNull(),
             'status' => $this->string(20)->notNull()->defaultValue('draft'),
             'created_by' => $this->integer()->notNull(),
@@ -27,15 +26,6 @@ class m261127_210000_create_adjustments_tables extends Migration
         ], $tableOptions);
         $this->createIndex('ux_adjustments_doc_number', '{{%adjustments}}', 'doc_number', true);
 
-        $this->addForeignKey(
-            'fk_adjustments_warehouse',
-            '{{%adjustments}}',
-            'warehouse_id',
-            '{{%warehouses}}',
-            'id',
-            'RESTRICT',
-            'RESTRICT',
-        );
         $this->addForeignKey(
             'fk_adjustments_created_by',
             '{{%adjustments}}',

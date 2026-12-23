@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace app\services\inventory;
 
 use app\models\inventory\Recipe;
-use Yii;
 use yii\db\Query;
 
 /**
@@ -46,7 +45,7 @@ final class RecipeVersionService extends TransactionalService
     }
 
     /**
-     * @param array<int, array{material_id:int, quantity:string, unit_id:int, warehouse_id?:int|null}> $items
+     * @param array<int, array{material_id:int, quantity:string, unit_id:int}> $items
      * @throws InventoryException
      */
     public function createVersion(array $header, array $items): Recipe
@@ -66,7 +65,6 @@ final class RecipeVersionService extends TransactionalService
                 $recipeItem = new \app\models\inventory\RecipeItem([
                     'recipe_id' => $recipe->id,
                     'material_id' => $item['material_id'],
-                    'warehouse_id' => $item['warehouse_id'] ?? null,
                     'quantity' => $item['quantity'],
                     'unit_id' => $item['unit_id'],
                 ]);

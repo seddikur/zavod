@@ -9,7 +9,7 @@ use yii\db\Connection;
 use yii\db\Exception as DbException;
 
 /**
- * Агрегат material_stock: upsert и блокировки (Основа.md §7, §9.2).
+ * Агрегат material_stock: учёт остатков по материалам (единый склад завода).
  */
 final class StockLedger
 {
@@ -22,11 +22,11 @@ final class StockLedger
      * @throws InventoryException
      * @throws DbException
      */
-    public function applyDelta(int $materialId, int $warehouseId, string $deltaKg): void
+    public function applyDelta(int $materialId, string $deltaKg): void
     {
         $sql = <<<'SQL'
-INSERT INTO {{%material_stock}} (material_id, warehouse_id, quantity)
-VALUES (:material_id, :warehouse_id, :delta)
+INSERT INTO {{%material_stock}} (material_id, quantity)
+VALUES (:material_id, :delta)
 ON DUPLICATE KEY UPDATE
   quantity = quantity + VALUES(quantity),
   updated_at = CURRENT_TIMESTAMP(6)
@@ -34,7 +34,6 @@ SQL;
 
         $this->db->createCommand($sql, [
             ':material_id' => $materialId,
-            ':warehouse_id' => $warehouseId,
             ':delta' => $deltaKg,
         ])->execute();
     }
@@ -43,11 +42,11 @@ SQL;
      * @throws InventoryException
      * @throws DbException
      */
-    public function lockAndGetQuantity(int $materialId, int $warehouseId): string
+    public function lockAndGetQuantity(int $materialId): string
     {
         $row = $this->db->createCommand(
-            'SELECT quantity FROM {{%material_stock}} WHERE material_id = :m AND warehouse_id = :w FOR UPDATE',
-            [':m' => $materialId, ':w' => $warehouseId],
+            'SELECT quantity FROM {{%material_stock}} WHERE material_id = :m FOR UPDATE',
+            [':m' => $materialId],
         )->queryOne();
 
         if ($row === false) {

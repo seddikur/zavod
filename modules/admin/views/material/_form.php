@@ -10,7 +10,6 @@ use yii\helpers\Json;
 /** @var app\models\inventory\Material $model */
 /** @var array<int, string> $categories */
 /** @var array<int, string> $units */
-/** @var array<int, string> $warehouses */
 
 $volumeUnitIds = [];
 foreach (array_keys($units) as $unitId) {
@@ -32,7 +31,6 @@ foreach (array_keys($units) as $unitId) {
             'placeholder' => '1.0000',
         ])->hint('Обязательна для литров и м³. Для воды обычно 1.0000.') ?>
     </div>
-    <div class="col-md-4"><?= $form->field($model, 'default_warehouse_id')->dropDownList($warehouses, ['class' => 'form-select', 'prompt' => '']) ?></div>
     <div class="col-md-4"><?= $form->field($model, 'is_active')->dropDownList([1 => 'Да', 0 => 'Нет'], ['class' => 'form-select']) ?></div>
 </div>
 <div class="d-flex gap-2 mt-4">

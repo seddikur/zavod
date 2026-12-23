@@ -9,12 +9,11 @@ use app\models\inventory\Customer;
 use app\models\inventory\ProductionConsumption;
 use app\models\inventory\ProductionOrder;
 use app\models\inventory\Recipe;
-use app\models\inventory\Warehouse;
+use app\modules\admin\models\inventory\ProductionOrderSearch;
 use app\services\inventory\InventoryException;
 use app\services\inventory\ProductionOrderPostingService;
 use app\services\inventory\ReversalService;
 use Yii;
-use app\modules\admin\models\inventory\ProductionOrderSearch;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
 use yii\web\NotFoundHttpException;
@@ -78,7 +77,6 @@ class ProductionOrderController extends AdminController
             'model' => $model,
             'customers' => $this->customerList(),
             'recipes' => $this->recipeList(),
-            'warehouses' => $this->warehouseList(),
         ]);
     }
 
@@ -101,7 +99,6 @@ class ProductionOrderController extends AdminController
             'model' => $model,
             'customers' => $this->customerList(),
             'recipes' => $this->recipeList(),
-            'warehouses' => $this->warehouseList(),
         ]);
     }
 
@@ -182,13 +179,5 @@ class ProductionOrderController extends AdminController
         }
 
         return $map;
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function warehouseList(): array
-    {
-        return ArrayHelper::map(Warehouse::find()->where(['is_active' => 1])->orderBy('name')->all(), 'id', 'name');
     }
 }

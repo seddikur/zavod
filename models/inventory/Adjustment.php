@@ -11,7 +11,6 @@ use yii\db\ActiveRecord;
  * @property int $id
  * @property string $doc_number
  * @property string $doc_date
- * @property int $warehouse_id
  * @property string $reason
  * @property string $status
  * @property int $created_by
@@ -28,8 +27,8 @@ class Adjustment extends ActiveRecord
     public function rules(): array
     {
         return [
-            [['doc_number', 'doc_date', 'warehouse_id', 'reason', 'created_by'], 'required'],
-            [['warehouse_id', 'created_by'], 'integer'],
+            [['doc_number', 'doc_date', 'reason', 'created_by'], 'required'],
+            [['created_by'], 'integer'],
             [['doc_date'], 'date', 'format' => 'php:Y-m-d'],
             [['reason'], 'string'],
             [['status'], 'in', 'range' => array_column(AdjustmentStatus::cases(), 'value')],
@@ -44,7 +43,6 @@ class Adjustment extends ActiveRecord
             'id' => 'ID',
             'doc_number' => 'Номер документа',
             'doc_date' => 'Дата',
-            'warehouse_id' => 'Склад',
             'reason' => 'Причина',
             'status' => 'Статус',
             'created_by' => 'Создал',

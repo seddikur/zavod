@@ -12,7 +12,6 @@ use yii\db\ActiveRecord;
  * @property string $doc_number
  * @property string $doc_date
  * @property int $supplier_id
- * @property int $warehouse_id
  * @property string $status
  * @property int|null $reversal_of
  * @property int|null $reversed_by
@@ -32,8 +31,8 @@ class Receipt extends ActiveRecord
     public function rules(): array
     {
         return [
-            [['doc_number', 'doc_date', 'supplier_id', 'warehouse_id', 'created_by'], 'required'],
-            [['supplier_id', 'warehouse_id', 'created_by', 'reversal_of', 'reversed_by'], 'integer'],
+            [['doc_number', 'doc_date', 'supplier_id', 'created_by'], 'required'],
+            [['supplier_id', 'created_by', 'reversal_of', 'reversed_by'], 'integer'],
             [['doc_date'], 'date', 'format' => 'php:Y-m-d'],
             [['status'], 'in', 'range' => array_column(DocumentStatus::cases(), 'value')],
             [['doc_number'], 'string', 'max' => 50],
@@ -49,7 +48,6 @@ class Receipt extends ActiveRecord
             'doc_number' => 'Номер документа',
             'doc_date' => 'Дата',
             'supplier_id' => 'Поставщик',
-            'warehouse_id' => 'Склад',
             'status' => 'Статус',
             'total_amount' => 'Сумма',
             'created_by' => 'Создал',

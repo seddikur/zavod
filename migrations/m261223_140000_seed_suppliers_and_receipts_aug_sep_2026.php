@@ -18,7 +18,6 @@ class m261223_140000_seed_suppliers_and_receipts_aug_sep_2026 extends Migration
      * @return list<array{
      *     name: string,
      *     inn: string,
-     *     warehouse: string,
      *     batches: list<array{doc: string, date: string, items: list<array{string, string, string}>}>
      * }>
      */
@@ -28,7 +27,6 @@ class m261223_140000_seed_suppliers_and_receipts_aug_sep_2026 extends Migration
             [
                 'name' => 'ООО «ЕвроЦементСбыт»',
                 'inn' => '7710452001',
-                'warehouse' => 'Силос цемента',
                 'batches' => [
                     ['doc' => self::DOC_PREFIX . '0801', 'date' => '2026-08-03', 'items' => [['CEM-M400', '28000.00', '9.20'], ['CEM-M500', '22000.00', '10.50']]],
                     ['doc' => self::DOC_PREFIX . '0802', 'date' => '2026-08-14', 'items' => [['CEM-M500', '30000.00', '10.50']]],
@@ -40,7 +38,6 @@ class m261223_140000_seed_suppliers_and_receipts_aug_sep_2026 extends Migration
             [
                 'name' => 'АО «ГранитКарьер»',
                 'inn' => '7805112002',
-                'warehouse' => 'Бункер щебня',
                 'batches' => [
                     ['doc' => self::DOC_PREFIX . '0804', 'date' => '2026-08-04', 'items' => [['CRUSH-GRAN-5-20', '45000.00', '1.85']]],
                     ['doc' => self::DOC_PREFIX . '0805', 'date' => '2026-08-12', 'items' => [['CRUSH-GRAN-5-20', '40000.00', '1.85'], ['CRUSH-GRAN-5-10', '18000.00', '2.10']]],
@@ -53,7 +50,6 @@ class m261223_140000_seed_suppliers_and_receipts_aug_sep_2026 extends Migration
             [
                 'name' => 'ООО «НерудЩебень»',
                 'inn' => '5024112003',
-                'warehouse' => 'Бункер щебня',
                 'batches' => [
                     ['doc' => self::DOC_PREFIX . '0807', 'date' => '2026-08-08', 'items' => [['CRUSH-LIME-5-20', '30000.00', '1.35']]],
                     ['doc' => self::DOC_PREFIX . '0808', 'date' => '2026-08-21', 'items' => [['GRAVEL-5-20', '28000.00', '1.60']]],
@@ -64,7 +60,6 @@ class m261223_140000_seed_suppliers_and_receipts_aug_sep_2026 extends Migration
             [
                 'name' => 'ООО «РечПесок»',
                 'inn' => '5032112004',
-                'warehouse' => 'Бункер песка',
                 'batches' => [
                     ['doc' => self::DOC_PREFIX . '0809', 'date' => '2026-08-02', 'items' => [['SAND-RIVER', '40000.00', '0.95'], ['SAND-WASHED', '30000.00', '1.05']]],
                     ['doc' => self::DOC_PREFIX . '0810', 'date' => '2026-08-11', 'items' => [['SAND-RIVER', '38000.00', '0.95']]],
@@ -77,7 +72,6 @@ class m261223_140000_seed_suppliers_and_receipts_aug_sep_2026 extends Migration
             [
                 'name' => 'МУП «ГорВодоканал»',
                 'inn' => '7701112005',
-                'warehouse' => 'Ёмкость воды',
                 'batches' => [
                     ['doc' => self::DOC_PREFIX . '0812', 'date' => '2026-08-05', 'items' => [['WATER-TECH', '20000.00', '0.06']]],
                     ['doc' => self::DOC_PREFIX . '0813', 'date' => '2026-08-18', 'items' => [['WATER-TECH', '22000.00', '0.06']]],
@@ -89,7 +83,6 @@ class m261223_140000_seed_suppliers_and_receipts_aug_sep_2026 extends Migration
             [
                 'name' => 'ООО «ПолиПластХим»',
                 'inn' => '7106112006',
-                'warehouse' => 'Склад химических добавок',
                 'batches' => [
                     ['doc' => self::DOC_PREFIX . '0815', 'date' => '2026-08-06', 'items' => [['ADD-PLAST', '600.00', '145.00'], ['ADD-SUPERPLAST', '450.00', '185.00']]],
                     ['doc' => self::DOC_PREFIX . '0816', 'date' => '2026-08-19', 'items' => [['ADD-PLAST', '500.00', '145.00']]],
@@ -101,7 +94,6 @@ class m261223_140000_seed_suppliers_and_receipts_aug_sep_2026 extends Migration
             [
                 'name' => 'ООО «МинералТрейд»',
                 'inn' => '6671112007',
-                'warehouse' => 'Склад минеральных добавок',
                 'batches' => [
                     ['doc' => self::DOC_PREFIX . '0817', 'date' => '2026-08-09', 'items' => [['MIN-FLYASH', '8000.00', '4.50']]],
                     ['doc' => self::DOC_PREFIX . '0818', 'date' => '2026-08-25', 'items' => [['MIN-SILICA', '1200.00', '32.00'], ['MIN-LIME-FLOUR', '5000.00', '5.20']]],
@@ -112,7 +104,6 @@ class m261223_140000_seed_suppliers_and_receipts_aug_sep_2026 extends Migration
             [
                 'name' => 'ООО «СпецБетонСнаб»',
                 'inn' => '5047112008',
-                'warehouse' => 'Склад спецматериалов',
                 'batches' => [
                     ['doc' => self::DOC_PREFIX . '0819', 'date' => '2026-08-07', 'items' => [['SPEC-CLAYDITE', '12000.00', '6.50']]],
                     ['doc' => self::DOC_PREFIX . '0820', 'date' => '2026-08-20', 'items' => [['SPEC-PERLITE', '2500.00', '18.00'], ['SPEC-FOAM', '300.00', '210.00']]],
@@ -154,18 +145,6 @@ class m261223_140000_seed_suppliers_and_receipts_aug_sep_2026 extends Migration
                 $supplierId = (int) $supplierId;
             }
 
-            $warehouseId = (new Query())
-                ->from('{{%warehouses}}')
-                ->select('id')
-                ->where(['name' => $supplierDef['warehouse']])
-                ->scalar($this->db);
-            if ($warehouseId === false) {
-                throw new \RuntimeException(
-                    "Склад «{$supplierDef['warehouse']}» не найден. Сначала выполните php yii plant/seed-concrete."
-                );
-            }
-            $warehouseId = (int) $warehouseId;
-
             foreach ($supplierDef['batches'] as $batch) {
                 $docExists = (new Query())
                     ->from('{{%receipts}}')
@@ -185,7 +164,7 @@ class m261223_140000_seed_suppliers_and_receipts_aug_sep_2026 extends Migration
                         ->one($this->db);
                     if ($material === false) {
                         throw new \RuntimeException(
-                            "Материал с кодом «{$materialCode}» не найден. Сначала выполните php yii plant/seed-concrete."
+                            "Материал с кодом «{$materialCode}» не найден."
                         );
                     }
                     $amount = bcmul($qtyKg, $price, 2);
@@ -204,7 +183,6 @@ class m261223_140000_seed_suppliers_and_receipts_aug_sep_2026 extends Migration
                     'doc_number' => $batch['doc'],
                     'doc_date' => $batch['date'],
                     'supplier_id' => $supplierId,
-                    'warehouse_id' => $warehouseId,
                     'status' => 'posted',
                     'total_amount' => $totalAmount,
                     'created_by' => $adminId,
@@ -221,7 +199,7 @@ class m261223_140000_seed_suppliers_and_receipts_aug_sep_2026 extends Migration
                         'price' => $item['price'],
                         'amount' => $item['amount'],
                     ]);
-                    $ledger->applyDelta($item['material_id'], $warehouseId, $item['quantity']);
+                    $ledger->applyDelta($item['material_id'], $item['quantity']);
                 }
             }
         }
@@ -231,7 +209,7 @@ class m261223_140000_seed_suppliers_and_receipts_aug_sep_2026 extends Migration
     {
         $receipts = (new Query())
             ->from('{{%receipts}}')
-            ->select(['id', 'warehouse_id', 'status'])
+            ->select(['id', 'status'])
             ->where(['like', 'doc_number', self::DOC_PREFIX . '%', false])
             ->all($this->db);
 
@@ -239,12 +217,9 @@ class m261223_140000_seed_suppliers_and_receipts_aug_sep_2026 extends Migration
 
         if ($receipts !== []) {
             $receiptIds = array_map(static fn (array $r): int => (int) $r['id'], $receipts);
-            $warehouseByReceipt = [];
             $statusByReceipt = [];
             foreach ($receipts as $r) {
-                $id = (int) $r['id'];
-                $warehouseByReceipt[$id] = (int) $r['warehouse_id'];
-                $statusByReceipt[$id] = (string) $r['status'];
+                $statusByReceipt[(int) $r['id']] = (string) $r['status'];
             }
 
             $items = (new Query())
@@ -258,7 +233,6 @@ class m261223_140000_seed_suppliers_and_receipts_aug_sep_2026 extends Migration
                 if ($statusByReceipt[$rid] === 'posted') {
                     $ledger->applyDelta(
                         (int) $item['material_id'],
-                        $warehouseByReceipt[$rid],
                         bcmul((string) $item['quantity'], '-1', 2),
                     );
                 }

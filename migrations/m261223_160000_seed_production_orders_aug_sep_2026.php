@@ -10,7 +10,7 @@ use yii\db\Query;
 
 /**
  * Тестовые отгрузки по рецептам M200, M300, M350 за август–сентябрь 2026
- * с проведением и списанием материалов со складов.
+ * с проведением и списанием материалов по рецепту.
  */
 class m261223_160000_seed_production_orders_aug_sep_2026 extends Migration
 {
@@ -60,12 +60,6 @@ class m261223_160000_seed_production_orders_aug_sep_2026 extends Migration
         }
         $adminId = (int) $adminId;
 
-        $defaultWarehouseId = (new Query())->from('{{%warehouses}}')->select('id')->orderBy(['id' => SORT_ASC])->scalar($this->db);
-        if ($defaultWarehouseId === false) {
-            throw new \RuntimeException('Не найден ни один склад.');
-        }
-        $defaultWarehouseId = (int) $defaultWarehouseId;
-
         $posting = new ProductionOrderPostingService(new StockLedger($this->db));
 
         foreach ($this->orders() as $def) {
@@ -102,7 +96,6 @@ class m261223_160000_seed_production_orders_aug_sep_2026 extends Migration
                 'doc_date' => $def['date'],
                 'customer_id' => (int) $customerId,
                 'recipe_id' => (int) $recipeId,
-                'default_warehouse_id' => $defaultWarehouseId,
                 'planned_quantity' => $def['planned'],
                 'actual_quantity' => $def['actual'],
                 'status' => DocumentStatus::Draft->value,
@@ -142,7 +135,7 @@ class m261223_160000_seed_production_orders_aug_sep_2026 extends Migration
 
         $consumptions = (new Query())
             ->from('{{%production_consumptions}}')
-            ->select(['production_order_id', 'material_id', 'warehouse_id', 'quantity'])
+            ->select(['production_order_id', 'material_id', 'quantity'])
             ->where(['production_order_id' => $orderIds])
             ->all($this->db);
 
@@ -152,7 +145,6 @@ class m261223_160000_seed_production_orders_aug_sep_2026 extends Migration
             if ($statusById[$oid] === DocumentStatus::Posted->value) {
                 $ledger->applyDelta(
                     (int) $row['material_id'],
-                    (int) $row['warehouse_id'],
                     (string) $row['quantity'],
                 );
             }

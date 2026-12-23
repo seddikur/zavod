@@ -37,12 +37,6 @@ $items = [
         'controller' => 'material-category',
     ],
     [
-        'label' => 'Склады',
-        'icon' => 'warehouse',
-        'url' => ['/admin/warehouse/index'],
-        'controller' => 'warehouse',
-    ],
-    [
         'label' => 'Покупатели',
         'icon' => 'store',
         'url' => ['/admin/customer/index'],

@@ -9,14 +9,13 @@ use app\models\inventory\Material;
 use app\models\inventory\Receipt;
 use app\models\inventory\ReceiptItem;
 use app\models\inventory\Supplier;
-use app\models\inventory\Warehouse;
+use app\modules\admin\models\inventory\ReceiptSearch;
 use app\services\inventory\InventoryException;
 use app\services\inventory\ItemQuantity;
 use app\services\inventory\ReceiptPostingService;
 use app\services\inventory\ReversalService;
 use app\services\inventory\UnitRegistry;
 use Yii;
-use app\modules\admin\models\inventory\ReceiptSearch;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
 use yii\web\NotFoundHttpException;
@@ -86,7 +85,6 @@ class ReceiptController extends AdminController
             'materials' => $this->materialList(),
             'units' => $this->unitList(),
             'suppliers' => $this->supplierList(),
-            'warehouses' => $this->warehouseList(),
         ]);
     }
 
@@ -128,7 +126,6 @@ class ReceiptController extends AdminController
             'materials' => $this->materialList(),
             'units' => $this->unitList(),
             'suppliers' => $this->supplierList(),
-            'warehouses' => $this->warehouseList(),
         ]);
     }
 
@@ -332,13 +329,5 @@ class ReceiptController extends AdminController
     private function supplierList(): array
     {
         return ArrayHelper::map(Supplier::find()->where(['is_active' => 1])->orderBy('name')->all(), 'id', 'name');
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function warehouseList(): array
-    {
-        return ArrayHelper::map(Warehouse::find()->where(['is_active' => 1])->orderBy('name')->all(), 'id', 'name');
     }
 }

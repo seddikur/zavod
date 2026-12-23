@@ -24,7 +24,6 @@ echo $this->render('/_partials/inventory-entity-view', [
             'value' => UnitRegistry::shortName((int) $model->unit_id),
         ],
         'density_kg_per_l',
-        'default_warehouse_id',
         'is_active:boolean',
         ['attribute' => 'created_at', 'format' => ['datetime', 'php:d.m.Y H:i']],
     ],

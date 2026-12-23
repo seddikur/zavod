@@ -8,14 +8,13 @@ use app\enums\AdjustmentStatus;
 use app\models\inventory\Adjustment;
 use app\models\inventory\AdjustmentItem;
 use app\models\inventory\Material;
-use app\models\inventory\Warehouse;
+use app\modules\admin\models\inventory\AdjustmentSearch;
 use app\services\inventory\AdjustmentCompensationService;
 use app\services\inventory\AdjustmentPostingService;
 use app\services\inventory\InventoryException;
 use app\services\inventory\ItemQuantity;
 use app\services\inventory\UnitRegistry;
 use Yii;
-use app\modules\admin\models\inventory\AdjustmentSearch;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
 use yii\web\NotFoundHttpException;
@@ -84,7 +83,6 @@ class AdjustmentController extends AdminController
             'itemRows' => $itemRows,
             'materials' => $this->materialList(),
             'units' => $this->unitList(),
-            'warehouses' => $this->warehouseList(),
         ]);
     }
 
@@ -125,7 +123,6 @@ class AdjustmentController extends AdminController
             'itemRows' => $itemRows,
             'materials' => $this->materialList(),
             'units' => $this->unitList(),
-            'warehouses' => $this->warehouseList(),
         ]);
     }
 
@@ -316,13 +313,5 @@ class AdjustmentController extends AdminController
     private function unitList(): array
     {
         return UnitRegistry::dropdownList();
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function warehouseList(): array
-    {
-        return ArrayHelper::map(Warehouse::find()->where(['is_active' => 1])->orderBy('name')->all(), 'id', 'name');
     }
 }

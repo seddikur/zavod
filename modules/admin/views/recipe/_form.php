@@ -7,7 +7,6 @@ declare(strict_types=1);
 /** @var app\models\inventory\RecipeItem[] $itemRows */
 /** @var array<int, string> $materials */
 /** @var array<int, string> $units */
-/** @var array<int, string> $warehouses */
 /** @var int $defaultKgUnitId */
 /** @var array<int, array{unitId: int, unit: string}> $materialMeta */
 
@@ -27,7 +26,7 @@ $formConfig['options']['id'] = 'recipe-form';
 <div class="row g-3">
     <div class="col-md-3">
         <?= $form->field($model, 'code')->textInput(['maxlength' => true])
-            ->hint('Короткий код, например MA-22') ?>
+            ->hint('Короткий код, например M200') ?>
     </div>
     <div class="col-md-5">
         <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
@@ -56,7 +55,6 @@ $formConfig['options']['id'] = 'recipe-form';
 <?= $this->render('/_partials/recipe-items-table', [
     'itemRows' => $itemRows,
     'materials' => $materials,
-    'warehouses' => $warehouses,
     'defaultKgUnitId' => $defaultKgUnitId,
     'materialMeta' => $materialMeta,
     'recipeBatchLabel' => $recipeBatchLabel,

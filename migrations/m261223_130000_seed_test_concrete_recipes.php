@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use app\services\inventory\ConcretePresetSeeder;
 use app\services\inventory\UnitRegistry;
 use yii\db\Migration;
 use yii\db\Query;
 
 /**
  * Тестовые рецепты бетона (М300, М350) на 1 м³.
+ * Если справочник материалов пустой (чистый прогон миграций), сначала загружается пресет бетона.
  */
 class m261223_130000_seed_test_concrete_recipes extends Migration
 {
@@ -16,6 +18,10 @@ class m261223_130000_seed_test_concrete_recipes extends Migration
     public function safeUp(): void
     {
         UnitRegistry::ensureDbRows();
+
+        if (!(new Query())->from('{{%materials}}')->exists($this->db)) {
+            (new ConcretePresetSeeder())->seedInto($this->db);
+        }
 
         $m3UnitId = UnitRegistry::cubicMeterId();
 
@@ -59,17 +65,16 @@ class m261223_130000_seed_test_concrete_recipes extends Migration
             foreach ($def['items'] as [$materialCode, $qtyKg]) {
                 $material = (new Query())
                     ->from('{{%materials}}')
-                    ->select(['id', 'unit_id', 'default_warehouse_id'])
+                    ->select(['id', 'unit_id'])
                     ->where(['code' => $materialCode])
                     ->one($this->db);
                 if ($material === false) {
                     throw new \RuntimeException(
-                        "Материал с кодом «{$materialCode}» не найден. Сначала выполните php yii plant/seed-concrete."
+                        "Материал с кодом «{$materialCode}» не найден."
                     );
                 }
                 $resolvedItems[] = [
                     'material_id' => (int) $material['id'],
-                    'warehouse_id' => $material['default_warehouse_id'] !== null ? (int) $material['default_warehouse_id'] : null,
                     'quantity' => $qtyKg,
                     'unit_id' => (int) $material['unit_id'],
                 ];
@@ -89,7 +94,6 @@ class m261223_130000_seed_test_concrete_recipes extends Migration
                 $this->insert('{{%recipe_items}}', [
                     'recipe_id' => $recipeId,
                     'material_id' => $item['material_id'],
-                    'warehouse_id' => $item['warehouse_id'],
                     'quantity' => $item['quantity'],
                     'unit_id' => $item['unit_id'],
                 ]);

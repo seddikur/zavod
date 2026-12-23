@@ -6,7 +6,6 @@ namespace app\modules\admin\controllers;
 
 use app\models\inventory\Material;
 use app\models\inventory\MaterialCategory;
-use app\models\inventory\Warehouse;
 use app\modules\admin\models\inventory\MaterialSearch;
 use app\services\inventory\UnitRegistry;
 use yii\filters\VerbFilter;
@@ -87,7 +86,6 @@ class MaterialController extends AdminController
         return [
             'categories' => ArrayHelper::map(MaterialCategory::find()->orderBy('name')->all(), 'id', 'name'),
             'units' => UnitRegistry::dropdownList(),
-            'warehouses' => ArrayHelper::map(Warehouse::find()->orderBy('name')->all(), 'id', 'name'),
         ];
     }
 

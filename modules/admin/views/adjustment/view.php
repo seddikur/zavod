@@ -54,7 +54,6 @@ if ($model->isPosted()) {
             'id',
             'doc_number',
             ['attribute' => 'doc_date', 'format' => ['date', 'php:d.m.Y']],
-            'warehouse_id',
             [
                 'attribute' => 'status',
                 'value' => $adjustmentStatusFilter[$model->status] ?? $model->status,

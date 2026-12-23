@@ -14,7 +14,6 @@ use yii\db\ActiveRecord;
  * @property string $doc_date
  * @property int $customer_id
  * @property int $recipe_id
- * @property int $default_warehouse_id
  * @property string $planned_quantity
  * @property string $actual_quantity
  * @property string $status
@@ -43,7 +42,6 @@ class ProductionOrder extends ActiveRecord
                     'doc_date',
                     'customer_id',
                     'recipe_id',
-                    'default_warehouse_id',
                     'planned_quantity',
                     'actual_quantity',
                     'created_by',
@@ -51,13 +49,14 @@ class ProductionOrder extends ActiveRecord
                 'required',
             ],
             [
-                ['customer_id', 'recipe_id', 'default_warehouse_id', 'created_by', 'reversal_of', 'reversed_by'],
+                ['customer_id', 'recipe_id', 'created_by', 'reversal_of', 'reversed_by'],
                 'integer',
             ],
             [['doc_date'], 'date', 'format' => 'php:Y-m-d'],
             [['planned_quantity', 'actual_quantity'], 'number', 'min' => 0.01],
             [['status'], 'in', 'range' => array_column(DocumentStatus::cases(), 'value')],
             [['order_number'], 'string', 'max' => 50],
+            [['order_number'], 'unique'],
             [['price', 'amount'], 'number'],
         ];
     }
@@ -71,7 +70,6 @@ class ProductionOrder extends ActiveRecord
             'doc_date' => 'Дата',
             'customer_id' => 'Покупатель',
             'recipe_id' => 'Рецепт',
-            'default_warehouse_id' => 'Склад по умолчанию',
             'planned_quantity' => 'План, ' . $unit,
             'actual_quantity' => 'Факт, ' . $unit,
             'status' => 'Статус',

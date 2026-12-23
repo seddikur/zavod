@@ -11,5 +11,5 @@ echo $this->render('/_partials/inventory-entity-form-page', [
     'title' => $this->title,
     'model' => $model,
     'formView' => '_form',
-    'formParams' => compact('model', 'categories', 'units', 'warehouses'),
+    'formParams' => compact('model', 'categories', 'units'),
 ]);

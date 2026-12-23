@@ -10,7 +10,7 @@ use app\models\inventory\ReceiptItem;
 use Yii;
 
 /**
- * Проведение приходных документов (Основа.md §8.2).
+ * Проведение приходных документов.
  */
 final class ReceiptPostingService extends TransactionalService
 {
@@ -51,7 +51,6 @@ final class ReceiptPostingService extends TransactionalService
             foreach ($items as $item) {
                 $this->ledger->applyDelta(
                     (int) $item->material_id,
-                    (int) $receipt->warehouse_id,
                     (string) $item->quantity,
                 );
             }

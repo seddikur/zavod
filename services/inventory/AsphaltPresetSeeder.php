@@ -9,7 +9,7 @@ use yii\db\Exception;
 use yii\db\Query;
 
 /**
- * Сидер пресета «асфальт» (Основа.md этап 1).
+ * Сидер пресета «асфальт».
  */
 final class AsphaltPresetSeeder
 {
@@ -28,12 +28,11 @@ final class AsphaltPresetSeeder
 
         $transaction = $db->beginTransaction();
         try {
-            $warehouseIds = $this->insertWarehouses($db);
             $unitIds = $this->insertUnits($db);
             $categoryIds = $this->insertCategories($db);
-            $this->insertMaterials($db, $warehouseIds, $unitIds, $categoryIds);
+            $this->insertMaterials($db, $unitIds, $categoryIds);
             $this->insertPartners($db);
-            $this->insertDemoRecipe($db, $unitIds, $warehouseIds);
+            $this->insertDemoRecipe($db, $unitIds);
             $transaction->commit();
             echo "Пресет «асфальт» успешно загружен.\n";
         } catch (Exception $e) {
@@ -45,41 +44,11 @@ final class AsphaltPresetSeeder
     /**
      * @return array<string, int>
      */
-    private function insertWarehouses(\yii\db\Connection $db): array
-    {
-        $map = [];
-        foreach (
-            [
-                'gravel1' => 'Бункер щебня №1',
-                'sand' => 'Бункер песка',
-                'bitumen' => 'Битумохранилище',
-                'additives' => 'Склад добавок',
-            ] as $key => $name
-        ) {
-            $db->createCommand()->insert('{{%warehouses}}', [
-                'name' => $name,
-                'is_active' => 1,
-            ])->execute();
-            $map[$key] = (int) $db->getLastInsertID();
-        }
-
-        return $map;
-    }
-
-    /**
-     * @return array<string, int>
-     */
     private function insertUnits(\yii\db\Connection $db): array
     {
+        UnitRegistry::ensureDbRows();
         $map = [];
         foreach (UnitRegistry::all() as $id => $unit) {
-            $db->createCommand()->insert('{{%units}}', [
-                'id' => (int) $id,
-                'name' => $unit['name'],
-                'short_name' => $unit['short_name'],
-                'base_unit_id' => $unit['base_unit_id'],
-                'factor' => $unit['factor'],
-            ])->execute();
             $map[$unit['code']] = (int) $id;
         }
 
@@ -106,13 +75,11 @@ final class AsphaltPresetSeeder
     }
 
     /**
-     * @param array<string, int> $warehouseIds
      * @param array<string, int> $unitIds
      * @param array<string, int> $categoryIds
      */
     private function insertMaterials(
         \yii\db\Connection $db,
-        array $warehouseIds,
         array $unitIds,
         array $categoryIds,
     ): void {
@@ -121,31 +88,26 @@ final class AsphaltPresetSeeder
                 'code' => 'GRAVEL-5-10',
                 'name' => 'Щебень гранитный 5–10',
                 'category_id' => $categoryIds['filler'],
-                'default_warehouse_id' => $warehouseIds['gravel1'],
             ],
             [
                 'code' => 'SAND-0-5',
                 'name' => 'Песок 0–5',
                 'category_id' => $categoryIds['filler'],
-                'default_warehouse_id' => $warehouseIds['sand'],
             ],
             [
                 'code' => 'BITUMEN-BND',
                 'name' => 'Битум дорожный БНД',
                 'category_id' => $categoryIds['binder'],
-                'default_warehouse_id' => $warehouseIds['bitumen'],
             ],
             [
                 'code' => 'MIN-POWDER',
                 'name' => 'Минеральный порошок',
                 'category_id' => $categoryIds['filler'],
-                'default_warehouse_id' => $warehouseIds['sand'],
             ],
             [
                 'code' => 'ADD-LT4',
                 'name' => 'Противовыдельное добавление',
                 'category_id' => $categoryIds['additive'],
-                'default_warehouse_id' => $warehouseIds['additives'],
             ],
         ];
 
@@ -158,7 +120,7 @@ final class AsphaltPresetSeeder
         }
     }
 
-    private function insertDemoRecipe(\yii\db\Connection $db, array $unitIds, array $warehouseIds): void
+    private function insertDemoRecipe(\yii\db\Connection $db, array $unitIds): void
     {
         $schema = $db->schema->getTableSchema('{{%recipes}}', true);
         if ($schema === null) {
@@ -190,16 +152,15 @@ final class AsphaltPresetSeeder
         $recipeId = (int) $db->getLastInsertID();
 
         $lines = [
-            ['GRAVEL-5-10', '514.91', $warehouseIds['gravel1']],
-            ['SAND-0-5', '406.50', $warehouseIds['sand']],
-            ['BITUMEN-BND', '29.81', $warehouseIds['bitumen']],
-            ['MIN-POWDER', '48.78', $warehouseIds['sand']],
+            ['GRAVEL-5-10', '514.91'],
+            ['SAND-0-5', '406.50'],
+            ['BITUMEN-BND', '29.81'],
+            ['MIN-POWDER', '48.78'],
         ];
-        foreach ($lines as [$code, $qty, $wh]) {
+        foreach ($lines as [$code, $qty]) {
             $db->createCommand()->insert('{{%recipe_items}}', [
                 'recipe_id' => $recipeId,
                 'material_id' => $materialIds[$code],
-                'warehouse_id' => $wh,
                 'quantity' => $qty,
                 'unit_id' => $unitIds['kg'],
             ])->execute();
@@ -229,8 +190,6 @@ final class AsphaltPresetSeeder
         }
         $db->createCommand()->delete('{{%materials}}')->execute();
         $db->createCommand()->delete('{{%material_categories}}')->execute();
-        $db->createCommand()->delete('{{%units}}')->execute();
-        $db->createCommand()->delete('{{%warehouses}}')->execute();
         $db->createCommand()->delete('{{%customers}}')->execute();
         $db->createCommand()->delete('{{%suppliers}}')->execute();
     }

@@ -7,14 +7,13 @@ namespace app\modules\admin\controllers;
 use app\models\inventory\Material;
 use app\models\inventory\Recipe;
 use app\models\inventory\RecipeItem;
-use app\models\inventory\Warehouse;
+use app\modules\admin\models\inventory\RecipeSearch;
 use app\services\inventory\InventoryException;
 use app\services\inventory\ItemQuantity;
 use app\services\inventory\RecipeBatchConfig;
 use app\services\inventory\RecipeVersionService;
 use app\services\inventory\UnitRegistry;
 use Yii;
-use app\modules\admin\models\inventory\RecipeSearch;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
 use yii\web\NotFoundHttpException;
@@ -88,7 +87,6 @@ class RecipeController extends AdminController
             'itemRows' => $itemRows,
             'materials' => $this->materialList(),
             'units' => $this->unitList(),
-            'warehouses' => $this->warehouseList(),
             'defaultKgUnitId' => $this->defaultKgUnitId(),
             'materialMeta' => $this->materialMeta(),
         ]);
@@ -145,7 +143,6 @@ class RecipeController extends AdminController
             'itemRows' => $itemRows,
             'materials' => $this->materialList(),
             'units' => $this->unitList(),
-            'warehouses' => $this->warehouseList(),
             'defaultKgUnitId' => $this->defaultKgUnitId(),
             'materialMeta' => $this->materialMeta(),
         ]);
@@ -190,7 +187,6 @@ class RecipeController extends AdminController
             'fromId' => $id,
             'materials' => $this->materialList(),
             'units' => $this->unitList(),
-            'warehouses' => $this->warehouseList(),
             'defaultKgUnitId' => $this->defaultKgUnitId(),
             'materialMeta' => $this->materialMeta(),
         ]);
@@ -249,7 +245,7 @@ class RecipeController extends AdminController
     {
         $valid = true;
         foreach ($rows as $row) {
-            if (!$row->validate(['material_id', 'warehouse_id', 'quantity', 'unit_id'])) {
+            if (!$row->validate(['material_id', 'quantity', 'unit_id'])) {
                 $valid = false;
             }
         }
@@ -259,7 +255,7 @@ class RecipeController extends AdminController
             return false;
         }
         if (!$valid) {
-            Yii::$app->session->setFlash('error', 'Заполните материал, склад и количество в каждой строке.');
+            Yii::$app->session->setFlash('error', 'Заполните материал и количество в каждой строке.');
 
             return false;
         }
@@ -307,7 +303,6 @@ class RecipeController extends AdminController
         foreach ($rows as $row) {
             $payload[] = [
                 'material_id' => (int) $row->material_id,
-                'warehouse_id' => (int) $row->warehouse_id,
                 'quantity' => (string) $row->quantity,
                 'unit_id' => (int) $row->unit_id,
             ];
@@ -365,13 +360,5 @@ class RecipeController extends AdminController
     private function unitList(): array
     {
         return UnitRegistry::dropdownList();
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function warehouseList(): array
-    {
-        return ArrayHelper::map(Warehouse::find()->where(['is_active' => 1])->orderBy('name')->all(), 'id', 'name');
     }
 }

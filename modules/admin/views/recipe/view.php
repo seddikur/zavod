@@ -19,9 +19,6 @@ foreach ($items as $item) {
     $name = $material !== null ? $material->name : ('#' . (int) $item->material_id);
     $qty = UnitConverter::formatFromKg((string) $item->quantity, (int) $item->unit_id, $material);
     $line = Html::encode($name) . ' — ' . Html::encode($qty);
-    if ($item->warehouse_id) {
-        $line .= ' (склад #' . (int) $item->warehouse_id . ')';
-    }
     $afterDetail .= '<li class="list-group-item">' . $line . '</li>';
 }
 $afterDetail .= '</ul>';

@@ -3,7 +3,7 @@
 use yii\db\Migration;
 
 /**
- * Этапы 2–5: остатки, рецепты, приход, отгрузка (Основа.md).
+ * Этапы 2–5: остатки, рецепты, приход, отгрузка (учёт по материалам без разбиения на склады).
  */
 class m261127_200000_create_inventory_operations_tables extends Migration
 {
@@ -16,25 +16,15 @@ class m261127_200000_create_inventory_operations_tables extends Migration
 
         $this->createTable('{{%material_stock}}', [
             'material_id' => $this->bigInteger()->unsigned()->notNull(),
-            'warehouse_id' => $this->bigInteger()->unsigned()->notNull(),
             'quantity' => $this->decimal(18, 2)->notNull()->defaultValue('0.00'),
             'updated_at' => $this->dateTime(6)->notNull()->defaultExpression('CURRENT_TIMESTAMP(6)'),
         ], $tableOptions);
-        $this->addPrimaryKey('pk_material_stock', '{{%material_stock}}', ['material_id', 'warehouse_id']);
+        $this->addPrimaryKey('pk_material_stock', '{{%material_stock}}', ['material_id']);
         $this->addForeignKey(
             'fk_material_stock_material',
             '{{%material_stock}}',
             'material_id',
             '{{%materials}}',
-            'id',
-            'RESTRICT',
-            'CASCADE',
-        );
-        $this->addForeignKey(
-            'fk_material_stock_warehouse',
-            '{{%material_stock}}',
-            'warehouse_id',
-            '{{%warehouses}}',
             'id',
             'RESTRICT',
             'CASCADE',
@@ -65,7 +55,6 @@ class m261127_200000_create_inventory_operations_tables extends Migration
             'id' => $this->bigPrimaryKey()->unsigned(),
             'recipe_id' => $this->bigInteger()->unsigned()->notNull(),
             'material_id' => $this->bigInteger()->unsigned()->notNull(),
-            'warehouse_id' => $this->bigInteger()->unsigned()->null(),
             'quantity' => $this->decimal(18, 2)->notNull(),
             'unit_id' => $this->bigInteger()->unsigned()->notNull(),
         ], $tableOptions);
@@ -89,15 +78,6 @@ class m261127_200000_create_inventory_operations_tables extends Migration
             'RESTRICT',
         );
         $this->addForeignKey(
-            'fk_recipe_items_warehouse',
-            '{{%recipe_items}}',
-            'warehouse_id',
-            '{{%warehouses}}',
-            'id',
-            'SET NULL',
-            'RESTRICT',
-        );
-        $this->addForeignKey(
             'fk_recipe_items_unit',
             '{{%recipe_items}}',
             'unit_id',
@@ -112,7 +92,6 @@ class m261127_200000_create_inventory_operations_tables extends Migration
             'doc_number' => $this->string(50)->notNull(),
             'doc_date' => $this->date()->notNull(),
             'supplier_id' => $this->bigInteger()->unsigned()->notNull(),
-            'warehouse_id' => $this->bigInteger()->unsigned()->notNull(),
             'status' => $this->string(20)->notNull()->defaultValue('draft'),
             'reversal_of' => $this->bigInteger()->unsigned()->null(),
             'reversed_by' => $this->bigInteger()->unsigned()->null(),
@@ -128,15 +107,6 @@ class m261127_200000_create_inventory_operations_tables extends Migration
             '{{%receipts}}',
             'supplier_id',
             '{{%suppliers}}',
-            'id',
-            'RESTRICT',
-            'RESTRICT',
-        );
-        $this->addForeignKey(
-            'fk_receipts_warehouse',
-            '{{%receipts}}',
-            'warehouse_id',
-            '{{%warehouses}}',
             'id',
             'RESTRICT',
             'RESTRICT',
@@ -214,7 +184,6 @@ class m261127_200000_create_inventory_operations_tables extends Migration
             'doc_date' => $this->date()->notNull(),
             'customer_id' => $this->bigInteger()->unsigned()->notNull(),
             'recipe_id' => $this->bigInteger()->unsigned()->notNull(),
-            'default_warehouse_id' => $this->bigInteger()->unsigned()->notNull(),
             'planned_quantity' => $this->decimal(18, 2)->notNull(),
             'actual_quantity' => $this->decimal(18, 2)->notNull(),
             'status' => $this->string(20)->notNull()->defaultValue('draft'),
@@ -242,15 +211,6 @@ class m261127_200000_create_inventory_operations_tables extends Migration
             '{{%production_orders}}',
             'recipe_id',
             '{{%recipes}}',
-            'id',
-            'RESTRICT',
-            'RESTRICT',
-        );
-        $this->addForeignKey(
-            'fk_production_orders_default_wh',
-            '{{%production_orders}}',
-            'default_warehouse_id',
-            '{{%warehouses}}',
             'id',
             'RESTRICT',
             'RESTRICT',
@@ -287,14 +247,12 @@ class m261127_200000_create_inventory_operations_tables extends Migration
             'id' => $this->bigPrimaryKey()->unsigned(),
             'production_order_id' => $this->bigInteger()->unsigned()->notNull(),
             'material_id' => $this->bigInteger()->unsigned()->notNull(),
-            'warehouse_id' => $this->bigInteger()->unsigned()->notNull(),
             'recipe_item_id' => $this->bigInteger()->unsigned()->null(),
             'quantity' => $this->decimal(18, 2)->notNull(),
             'unit_id' => $this->bigInteger()->unsigned()->notNull(),
         ], $tableOptions);
         $this->createIndex('idx_prod_cons_material', '{{%production_consumptions}}', 'material_id');
         $this->createIndex('idx_prod_cons_order', '{{%production_consumptions}}', 'production_order_id');
-        $this->createIndex('idx_prod_cons_warehouse', '{{%production_consumptions}}', 'warehouse_id');
         $this->addForeignKey(
             'fk_prod_cons_order',
             '{{%production_consumptions}}',
@@ -309,15 +267,6 @@ class m261127_200000_create_inventory_operations_tables extends Migration
             '{{%production_consumptions}}',
             'material_id',
             '{{%materials}}',
-            'id',
-            'RESTRICT',
-            'RESTRICT',
-        );
-        $this->addForeignKey(
-            'fk_prod_cons_warehouse',
-            '{{%production_consumptions}}',
-            'warehouse_id',
-            '{{%warehouses}}',
             'id',
             'RESTRICT',
             'RESTRICT',

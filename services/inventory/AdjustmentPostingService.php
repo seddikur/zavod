@@ -10,7 +10,7 @@ use app\models\inventory\AdjustmentItem;
 use Yii;
 
 /**
- * Проведение корректировок (Основа.md §8.6 adjustments draft → posted).
+ * Проведение корректировок.
  */
 final class AdjustmentPostingService extends TransactionalService
 {
@@ -47,7 +47,6 @@ final class AdjustmentPostingService extends TransactionalService
                 [':id' => $adjustmentId],
             )->queryScalar();
 
-            $warehouseId = (int) $adjustment->warehouse_id;
             foreach ($items as $item) {
                 $qty = (string) $item->quantity;
                 $scale = InventoryScale::scale();
@@ -55,10 +54,10 @@ final class AdjustmentPostingService extends TransactionalService
                     throw new InventoryException('Строка с нулевым количеством недопустима.');
                 }
                 if (bccomp($qty, '0', $scale) < 0) {
-                    $current = $this->ledger->lockAndGetQuantity((int) $item->material_id, $warehouseId);
+                    $current = $this->ledger->lockAndGetQuantity((int) $item->material_id);
                     $this->ledger->assertSufficient($current, bcmul($qty, '-1', $scale));
                 }
-                $this->ledger->applyDelta((int) $item->material_id, $warehouseId, $qty);
+                $this->ledger->applyDelta((int) $item->material_id, $qty);
             }
 
             $adjustment->status = AdjustmentStatus::Posted->value;

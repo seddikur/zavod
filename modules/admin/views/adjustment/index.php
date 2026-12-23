@@ -32,6 +32,5 @@ echo CrudIndexWidget::widget([
             'filter' => $adjustmentStatusFilter,
             'value' => static fn ($model) => $adjustmentStatusFilter[$model->status] ?? $model->status,
         ],
-        'warehouse_id',
     ],
 ]);

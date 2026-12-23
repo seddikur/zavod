@@ -8,7 +8,6 @@ declare(strict_types=1);
  * @var yii\web\View $this
  * @var app\models\inventory\RecipeItem[] $itemRows
  * @var array<int, string> $materials
- * @var array<int, string> $warehouses
  * @var int $defaultKgUnitId
  * @var array<int, array{unitId: int, unit: string}> $materialMeta
  * @var string|null $recipeBatchLabel
@@ -24,7 +23,6 @@ $recipeBatchLabel = $recipeBatchLabel ?? null;
 $materialMeta = $materialMeta ?? [];
 $optionsJson = Json::htmlEncode([
     'materials' => $materials,
-    'warehouses' => $warehouses,
     'kgUnitId' => $defaultKgUnitId,
     'materialMeta' => $materialMeta,
 ]);
@@ -33,7 +31,6 @@ $renderRow = static function (
     string $index,
     RecipeItem $row,
     array $materials,
-    array $warehouses,
     int $defaultKgUnitId,
     array $materialMeta,
     string $rowPrefix,
@@ -71,18 +68,6 @@ $renderRow = static function (
             ]) ?>
         </td>
         <td style="width: 64px" data-cc-recipe-unit-label><?= Html::encode($unitLabel) ?></td>
-        <td>
-            <?= Html::activeDropDownList(
-                $row,
-                'warehouse_id',
-                $warehouses,
-                [
-                    'class' => 'form-select',
-                    'name' => $name('warehouse_id'),
-                    'prompt' => '— выберите склад —',
-                ],
-            ) ?>
-        </td>
         <td class="text-end" style="width: 52px">
             <?= Html::button(
                 Html::tag('i', 'close', ['class' => 'material-symbols-rounded', 'aria-hidden' => 'true']),
@@ -133,18 +118,17 @@ $templateRow = new RecipeItem(['unit_id' => $defaultKgUnitId]);
                 <th>Материал</th>
                 <th>Кол-во</th>
                 <th>Ед.</th>
-                <th>Склад списания</th>
                 <th></th>
             </tr>
             </thead>
             <tbody data-cc-item-rows-body>
             <?php foreach ($itemRows as $i => $row): ?>
-                <?= $renderRow((string) $i, $row, $materials, $warehouses, $defaultKgUnitId, $materialMeta, $rowPrefix) ?>
+                <?= $renderRow((string) $i, $row, $materials, $defaultKgUnitId, $materialMeta, $rowPrefix) ?>
             <?php endforeach; ?>
             </tbody>
         </table>
     </div>
     <template data-cc-item-row-tpl>
-        <?= $renderRow('__index__', $templateRow, $materials, $warehouses, $defaultKgUnitId, $materialMeta, $rowPrefix) ?>
+        <?= $renderRow('__index__', $templateRow, $materials, $defaultKgUnitId, $materialMeta, $rowPrefix) ?>
     </template>
 </div>

@@ -12,7 +12,7 @@ use app\models\inventory\ReceiptItem;
 use Yii;
 
 /**
- * Сторно прихода и отгрузки (Основа.md §8.4).
+ * Сторно прихода и отгрузки.
  */
 final class ReversalService extends TransactionalService
 {
@@ -53,7 +53,6 @@ final class ReversalService extends TransactionalService
                 'doc_number' => $original->doc_number . '-S' . $original->id,
                 'doc_date' => date('Y-m-d'),
                 'supplier_id' => $original->supplier_id,
-                'warehouse_id' => $original->warehouse_id,
                 'status' => DocumentStatus::Draft->value,
                 'reversal_of' => $original->id,
                 'reversal_reason' => $reason,
@@ -123,7 +122,6 @@ final class ReversalService extends TransactionalService
                 'doc_date' => date('Y-m-d'),
                 'customer_id' => $original->customer_id,
                 'recipe_id' => $original->recipe_id,
-                'default_warehouse_id' => $original->default_warehouse_id,
                 'planned_quantity' => $original->planned_quantity,
                 'actual_quantity' => $original->actual_quantity,
                 'status' => DocumentStatus::Draft->value,
@@ -141,7 +139,6 @@ final class ReversalService extends TransactionalService
                 $rows[] = new ProductionConsumption([
                     'production_order_id' => $storno->id,
                     'material_id' => $cons->material_id,
-                    'warehouse_id' => $cons->warehouse_id,
                     'recipe_item_id' => $cons->recipe_item_id,
                     'quantity' => $negQty,
                     'unit_id' => $cons->unit_id,
@@ -154,7 +151,7 @@ final class ReversalService extends TransactionalService
             usort(
                 $rows,
                 static fn (ProductionConsumption $a, ProductionConsumption $b): int =>
-                    [$a->material_id, $a->warehouse_id] <=> [$b->material_id, $b->warehouse_id],
+                    $a->material_id <=> $b->material_id,
             );
 
             foreach ($rows as $row) {
@@ -164,7 +161,6 @@ final class ReversalService extends TransactionalService
                 $qty = (string) $row->quantity;
                 $this->ledger->applyDelta(
                     (int) $row->material_id,
-                    (int) $row->warehouse_id,
                     bcmul($qty, '-1', InventoryScale::scale()),
                 );
             }

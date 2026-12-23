@@ -6,7 +6,6 @@ declare(strict_types=1);
 /** @var app\models\inventory\AdjustmentItem[] $itemRows */
 /** @var array<int, string> $materials */
 /** @var array<int, string> $units */
-/** @var array<int, string> $warehouses */
 
 use yii\bootstrap5\ActiveForm;
 use yii\bootstrap5\Html;
@@ -32,9 +31,8 @@ foreach ($itemRows as $i => $row) {
     </div>
 <?php endif; ?>
 <div class="row g-3">
-    <div class="col-md-3"><?= $form->field($model, 'doc_number')->textInput() ?></div>
-    <div class="col-md-3"><?= $form->field($model, 'doc_date')->input('date') ?></div>
-    <div class="col-md-3"><?= $form->field($model, 'warehouse_id')->dropDownList($warehouses, ['class' => 'form-select', 'prompt' => '— выберите склад —']) ?></div>
+    <div class="col-md-6"><?= $form->field($model, 'doc_number')->textInput() ?></div>
+    <div class="col-md-6"><?= $form->field($model, 'doc_date')->input('date') ?></div>
     <div class="col-12"><?= $form->field($model, 'reason')->textarea(['rows' => 2]) ?></div>
 </div>
 <p class="text-muted small">Положительное количество — излишек, отрицательное — недостача. В остатки записывается масса в кг.</p>

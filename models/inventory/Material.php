@@ -15,7 +15,6 @@ use yii\db\ActiveRecord;
  * @property int $category_id
  * @property int $unit_id
  * @property string|null $density_kg_per_l
- * @property int|null $default_warehouse_id
  * @property bool $is_active
  * @property string $created_at
  *
@@ -32,7 +31,7 @@ class Material extends ActiveRecord
     {
         return [
             [['code', 'name', 'category_id', 'unit_id'], 'required'],
-            [['category_id', 'unit_id', 'default_warehouse_id'], 'integer'],
+            [['category_id', 'unit_id'], 'integer'],
             [['is_active'], 'boolean'],
             [['density_kg_per_l'], 'number', 'min' => 0.0001],
             [
@@ -57,7 +56,6 @@ class Material extends ActiveRecord
             'category_id' => 'Категория',
             'unit_id' => 'Единица',
             'density_kg_per_l' => 'Плотность, кг/л',
-            'default_warehouse_id' => 'Склад по умолчанию',
             'is_active' => 'Активен',
             'created_at' => 'Создан',
         ];

@@ -7,10 +7,9 @@ namespace app\services\inventory;
 use app\enums\AdjustmentStatus;
 use app\models\inventory\Adjustment;
 use app\models\inventory\AdjustmentItem;
-use Yii;
 
 /**
- * Компенсирующая корректировка для проведённого документа (Основа.md §6.1).
+ * Компенсирующая корректировка для проведённого документа.
  */
 final class AdjustmentCompensationService extends TransactionalService
 {
@@ -36,7 +35,6 @@ final class AdjustmentCompensationService extends TransactionalService
             $comp = new Adjustment([
                 'doc_number' => $source->doc_number . '-K' . $source->id,
                 'doc_date' => date('Y-m-d'),
-                'warehouse_id' => $source->warehouse_id,
                 'reason' => 'Компенсация корректировки ' . $source->doc_number . ' (#' . $source->id . ')',
                 'status' => AdjustmentStatus::Draft->value,
                 'created_by' => $adminUserId,

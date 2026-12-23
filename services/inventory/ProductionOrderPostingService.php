@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace app\services\inventory;
 
 use app\enums\DocumentStatus;
-use app\models\inventory\Material;
 use app\models\inventory\ProductionConsumption;
 use app\models\inventory\ProductionOrder;
 use app\models\inventory\Recipe;
 use app\models\inventory\RecipeItem;
 use Yii;
+
 /**
- * Проведение отгрузки: списание по рецепту (Основа.md §8.3).
+ * Проведение отгрузки: списание материалов по рецепту.
  */
 final class ProductionOrderPostingService extends TransactionalService
 {
@@ -54,7 +54,7 @@ final class ProductionOrderPostingService extends TransactionalService
             }
 
             /** @var RecipeItem[] $recipeItems */
-            $recipeItems = $recipe->getItems()->with('material')->all();
+            $recipeItems = $recipe->getItems()->all();
             if ($recipeItems === []) {
                 throw new InventoryException('В рецепте нет состава.');
             }
@@ -78,20 +78,9 @@ final class ProductionOrderPostingService extends TransactionalService
                     continue;
                 }
 
-                $material = $ri->material ?? Material::findOne((int) $ri->material_id);
-                $warehouseId = $ri->warehouse_id
-                    ?? $material?->default_warehouse_id
-                    ?? $order->default_warehouse_id;
-                if ($warehouseId === null) {
-                    throw new InventoryException(
-                        'Не задан склад списания для материала #' . $ri->material_id,
-                    );
-                }
-
                 $consumptionRows[] = [
                     'production_order_id' => $orderId,
                     'material_id' => (int) $ri->material_id,
-                    'warehouse_id' => (int) $warehouseId,
                     'recipe_item_id' => (int) $ri->id,
                     'quantity' => $consumeKg,
                     'unit_id' => (int) $ri->unit_id,
@@ -104,22 +93,20 @@ final class ProductionOrderPostingService extends TransactionalService
 
             usort(
                 $consumptionRows,
-                static fn (array $a, array $b): int =>
-                    [$a['material_id'], $a['warehouse_id']] <=> [$b['material_id'], $b['warehouse_id']],
+                static fn (array $a, array $b): int => $a['material_id'] <=> $b['material_id'],
             );
 
             $aggregate = [];
             foreach ($consumptionRows as $row) {
-                $key = $row['material_id'] . ':' . $row['warehouse_id'];
-                if (!isset($aggregate[$key])) {
-                    $aggregate[$key] = InventoryScale::zeroQuantity();
+                $materialId = $row['material_id'];
+                if (!isset($aggregate[$materialId])) {
+                    $aggregate[$materialId] = InventoryScale::zeroQuantity();
                 }
-                $aggregate[$key] = bcadd($aggregate[$key], $row['quantity'], $scale);
+                $aggregate[$materialId] = bcadd($aggregate[$materialId], $row['quantity'], $scale);
             }
 
-            foreach ($aggregate as $key => $totalConsume) {
-                [$materialId, $warehouseId] = array_map('intval', explode(':', $key, 2));
-                $current = $this->ledger->lockAndGetQuantity($materialId, $warehouseId);
+            foreach ($aggregate as $materialId => $totalConsume) {
+                $current = $this->ledger->lockAndGetQuantity((int) $materialId);
                 $this->ledger->assertSufficient($current, $totalConsume);
             }
 
@@ -130,7 +117,6 @@ final class ProductionOrderPostingService extends TransactionalService
                 }
                 $this->ledger->applyDelta(
                     $row['material_id'],
-                    $row['warehouse_id'],
                     bcmul($row['quantity'], '-1', $scale),
                 );
             }

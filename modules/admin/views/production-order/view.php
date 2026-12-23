@@ -7,6 +7,9 @@ declare(strict_types=1);
 /** @var app\models\inventory\ProductionConsumption[] $consumptions */
 
 use app\enums\DocumentStatus;
+use app\models\inventory\Material;
+use app\services\inventory\UnitConverter;
+use yii\bootstrap5\Html;
 use yii\widgets\DetailView;
 
 $documentStatusFilter = require __DIR__ . '/../_partials/document-status-filter.php';
@@ -54,10 +57,13 @@ $canReverse = $model->status === DocumentStatus::Posted->value && $model->revers
     <h3 class="h6 mt-4 px-3">Списание</h3>
     <ul class="list-group mx-3 mb-3">
         <?php foreach ($consumptions as $row): ?>
+            <?php
+            $material = Material::findOne((int) $row->material_id);
+            $name = $material !== null ? $material->name : ('Материал #' . (int) $row->material_id);
+            $qty = UnitConverter::formatFromKg((string) $row->quantity, (int) $row->unit_id, $material);
+            ?>
             <li class="list-group-item">
-                Материал #<?= (int) $row->material_id ?>,
-                склад #<?= (int) $row->warehouse_id ?>:
-                <?= htmlspecialchars((string) $row->quantity, ENT_QUOTES, 'UTF-8') ?> кг
+                <?= Html::encode($name) ?>: <?= Html::encode($qty) ?>
             </li>
         <?php endforeach; ?>
     </ul>

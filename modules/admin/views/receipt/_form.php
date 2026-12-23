@@ -7,7 +7,6 @@ declare(strict_types=1);
 /** @var array<int, string> $materials */
 /** @var array<int, string> $units */
 /** @var array<int, string> $suppliers */
-/** @var array<int, string> $warehouses */
 
 use yii\bootstrap5\ActiveForm;
 use yii\bootstrap5\Html;
@@ -35,10 +34,9 @@ foreach ($itemRows as $i => $row) {
 <?php endif; ?>
 
 <div class="row g-3">
-    <div class="col-md-3"><?= $form->field($model, 'doc_number')->textInput() ?></div>
-    <div class="col-md-3"><?= $form->field($model, 'doc_date')->input('date') ?></div>
-    <div class="col-md-3"><?= $form->field($model, 'supplier_id')->dropDownList($suppliers, ['class' => 'form-select', 'prompt' => '— выберите поставщика —']) ?></div>
-    <div class="col-md-3"><?= $form->field($model, 'warehouse_id')->dropDownList($warehouses, ['class' => 'form-select', 'prompt' => '— выберите склад —']) ?></div>
+    <div class="col-md-4"><?= $form->field($model, 'doc_number')->textInput() ?></div>
+    <div class="col-md-4"><?= $form->field($model, 'doc_date')->input('date') ?></div>
+    <div class="col-md-4"><?= $form->field($model, 'supplier_id')->dropDownList($suppliers, ['class' => 'form-select', 'prompt' => '— выберите поставщика —']) ?></div>
 </div>
 
 <h3 class="h6 mt-4">Строки</h3>
