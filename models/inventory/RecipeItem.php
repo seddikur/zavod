@@ -25,7 +25,7 @@ class RecipeItem extends ActiveRecord
     {
         return [
             'material_id' => 'Материал',
-            'quantity' => 'Количество, кг',
+            'quantity' => 'Количество',
             'warehouse_id' => 'Склад списания',
             'unit_id' => 'Единица',
         ];

@@ -12,6 +12,7 @@ use app\models\inventory\Warehouse;
 use app\services\inventory\AdjustmentCompensationService;
 use app\services\inventory\AdjustmentPostingService;
 use app\services\inventory\InventoryException;
+use app\services\inventory\ItemQuantity;
 use app\services\inventory\UnitRegistry;
 use Yii;
 use app\modules\admin\models\inventory\AdjustmentSearch;
@@ -62,7 +63,7 @@ class AdjustmentController extends AdminController
             'status' => AdjustmentStatus::Draft->value,
             'created_by' => (int) Yii::$app->adminUser->id,
         ]);
-        $itemRows = [new AdjustmentItem()];
+        $itemRows = [$this->newFormItem()];
 
         if (Yii::$app->request->isPost) {
             $model->load(Yii::$app->request->post());
@@ -72,6 +73,9 @@ class AdjustmentController extends AdminController
                 Yii::$app->session->setFlash('success', 'Корректировка создана.');
 
                 return $this->redirect(['view', 'id' => $model->id]);
+            }
+            if (!Yii::$app->session->hasFlash('error')) {
+                $this->flashValidationErrors($model, $itemRows);
             }
         }
 
@@ -95,7 +99,12 @@ class AdjustmentController extends AdminController
 
         $itemRows = $model->items;
         if ($itemRows === []) {
-            $itemRows = [new AdjustmentItem()];
+            $itemRows = [$this->newFormItem()];
+        } else {
+            ItemQuantity::presentAllFromKg($itemRows);
+            foreach ($itemRows as $row) {
+                $row->setScenario('form');
+            }
         }
 
         if (Yii::$app->request->isPost) {
@@ -105,6 +114,9 @@ class AdjustmentController extends AdminController
                 Yii::$app->session->setFlash('success', 'Корректировка обновлена.');
 
                 return $this->redirect(['view', 'id' => $model->id]);
+            }
+            if (!Yii::$app->session->hasFlash('error')) {
+                $this->flashValidationErrors($model, $itemRows);
             }
         }
 
@@ -167,10 +179,18 @@ class AdjustmentController extends AdminController
     private function saveWithItems(Adjustment $model, array $itemRows, bool $isNew): bool
     {
         UnitRegistry::ensureDbRows();
+        try {
+            ItemQuantity::convertAllToKg($itemRows);
+        } catch (InventoryException $e) {
+            Yii::$app->session->setFlash('error', $e->getMessage());
+
+            return false;
+        }
         $tx = Yii::$app->db->beginTransaction();
         try {
             if (!$model->save()) {
                 $tx->rollBack();
+                ItemQuantity::presentAllFromKg($itemRows);
 
                 return false;
             }
@@ -179,8 +199,10 @@ class AdjustmentController extends AdminController
             }
             foreach ($itemRows as $row) {
                 $row->adjustment_id = (int) $model->id;
+                $row->setScenario(AdjustmentItem::SCENARIO_DEFAULT);
                 if (!$row->save()) {
                     $tx->rollBack();
+                    ItemQuantity::presentAllFromKg($itemRows);
 
                     return false;
                 }
@@ -191,6 +213,7 @@ class AdjustmentController extends AdminController
         } catch (\Throwable $e) {
             $tx->rollBack();
             Yii::$app->session->setFlash('error', $e->getMessage());
+            ItemQuantity::presentAllFromKg($itemRows);
 
             return false;
         }
@@ -217,12 +240,16 @@ class AdjustmentController extends AdminController
             if (empty($row['material_id']) && empty($row['quantity'])) {
                 continue;
             }
-            $item = new AdjustmentItem();
+            $item = $this->newFormItem();
             $item->load($row, '');
+            if (empty($item->unit_id) && !empty($item->material_id)) {
+                $material = Material::findOne((int) $item->material_id);
+                $item->unit_id = $material !== null ? (int) $material->unit_id : UnitRegistry::kgId();
+            }
             $models[] = $item;
         }
 
-        return $models === [] ? [new AdjustmentItem()] : $models;
+        return $models === [] ? [$this->newFormItem()] : $models;
     }
 
     /**
@@ -230,13 +257,49 @@ class AdjustmentController extends AdminController
      */
     private function validateItems(array $rows): bool
     {
+        $hasFilledRow = false;
+        $valid = true;
         foreach ($rows as $row) {
+            if (empty($row->material_id) && ($row->quantity === null || $row->quantity === '')) {
+                continue;
+            }
+            $hasFilledRow = true;
             if (!$row->validate()) {
-                return false;
+                $valid = false;
             }
         }
 
-        return true;
+        return $hasFilledRow && $valid;
+    }
+
+    private function newFormItem(): AdjustmentItem
+    {
+        $item = new AdjustmentItem();
+        $item->setScenario('form');
+        $item->unit_id = UnitRegistry::kgId();
+
+        return $item;
+    }
+
+    /**
+     * @param AdjustmentItem[] $itemRows
+     */
+    private function flashValidationErrors(Adjustment $model, array $itemRows): void
+    {
+        $messages = [];
+        foreach ($model->getFirstErrors() as $error) {
+            $messages[] = $error;
+        }
+        foreach ($itemRows as $i => $row) {
+            foreach ($row->getFirstErrors() as $error) {
+                $messages[] = 'Строка ' . ($i + 1) . ': ' . $error;
+            }
+        }
+        if ($messages === []) {
+            $messages[] = 'Добавьте хотя бы одну строку: материал и количество.';
+        }
+
+        Yii::$app->session->setFlash('error', implode(' ', $messages));
     }
 
     /**

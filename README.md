@@ -11,8 +11,9 @@
 3. В контейнер: `docker compose exec -it web bash`
 4. Composer: `composer install`
 5. Миграции: `php yii migrate`
-6. RBAC (пользователи сайта): `php yii rbac/init`
-7. Пользователи сайта (опционально): `php yii user/init`
+6. Номенклатура бетона: `php yii plant/seed-concrete`
+7. RBAC (пользователи сайта): `php yii rbac/init`
+8. Пользователи сайта (опционально): `php yii user/init`
 
 > Для журнала входов пользователей сайта также нужна миграция `login_record` (входит в `php yii migrate`).
 
@@ -28,7 +29,7 @@
 |-------|--------|------|
 | `admin` | `partizan` | Администратор |
 
-URL: http://localhost:8080/admin/login
+URL: http://localhost:8081/admin/login
 
 ### Пользователи сайта (`user`)
 
@@ -40,7 +41,7 @@ URL: http://localhost:8080/admin/login
 | `user@example.com` / `+79999999997` | `user123` | user |
 
 
-URL: http://localhost:8080/login
+URL: http://localhost:8081/login
 curl -I https://lk.ibatele.com/api/v1/balance -H "ed403b001ae9e5889f47edb21389f3eb865c72a9d0f26cab06ebfc9150a5cbe9"
 
 

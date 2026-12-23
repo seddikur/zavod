@@ -6,9 +6,11 @@ declare(strict_types=1);
 /** @var app\modules\admin\models\inventory\CustomerSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
+use app\modules\admin\widgets\CrudIndexWidget;
+
 $this->title = 'Заказчики';
 
-echo $this->render('/_partials/inventory-crud-index', [
+echo CrudIndexWidget::widget([
     'title' => $this->title,
     'pjaxId' => 'customer-pjax',
     'emptyText' => 'Заказчиков пока нет',

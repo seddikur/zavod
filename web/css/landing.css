@@ -80,7 +80,7 @@ main { flex: 1 0 auto; }
 .header {
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: 70;
   background: rgba(245,246,247,0.85);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
@@ -193,7 +193,7 @@ main { flex: 1 0 auto; }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
 .hero h1 {
-  font-size: clamp(32px, 4.6vw, 56px);
+  font-size: clamp(28px, 3.4vw, 42px);
   font-weight: 700;
   max-width: 14ch;
 }
@@ -501,13 +501,11 @@ main { flex: 1 0 auto; }
   .grid--prices { grid-template-columns: repeat(3, 1fr); }
   .steps { grid-template-columns: repeat(2, 1fr); }
   .container--split { grid-template-columns: 1fr; gap: var(--space-7); }
-  .nav { display: none; }
 }
 
 @media (max-width: 640px) {
   :root { --space-9: 56px; --space-8: 40px; }
   .header__inner { gap: var(--space-3); }
-  .header__actions .btn { display: none; }
   .grid--services, .grid--cases, .grid--adv, .grid--prices, .grid--reviews, .steps {
     grid-template-columns: 1fr;
   }

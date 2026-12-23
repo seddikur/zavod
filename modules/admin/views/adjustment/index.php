@@ -6,11 +6,13 @@ declare(strict_types=1);
 /** @var app\modules\admin\models\inventory\AdjustmentSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
+use app\modules\admin\widgets\CrudIndexWidget;
+
 $adjustmentStatusFilter = require __DIR__ . '/../_partials/adjustment-status-filter.php';
 
 $this->title = 'Корректировки';
 
-echo $this->render('/_partials/inventory-crud-index', [
+echo CrudIndexWidget::widget([
     'title' => $this->title,
     'createLabel' => '+ Корректировка',
     'pjaxId' => 'adjustment-pjax',

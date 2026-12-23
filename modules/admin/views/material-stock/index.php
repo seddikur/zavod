@@ -6,9 +6,11 @@ declare(strict_types=1);
 /** @var app\modules\admin\models\inventory\MaterialStockSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
+use app\modules\admin\widgets\CrudIndexWidget;
+
 $this->title = 'Остатки';
 
-echo $this->render('/_partials/inventory-crud-index', [
+echo CrudIndexWidget::widget([
     'title' => $this->title,
     'subtitle' => 'Агрегат material_stock',
     'pjaxId' => 'material-stock-pjax',

@@ -3,7 +3,7 @@ services:
     image: yiisoftware/yii2-php:8.2-apache
     container_name: yii2_web
     ports:
-      - "8080:80"
+      - "8081:80"
     volumes:
       - .:/app
     working_dir: /app

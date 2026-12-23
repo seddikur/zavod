@@ -37,7 +37,24 @@ class Receipt extends ActiveRecord
             [['doc_date'], 'date', 'format' => 'php:Y-m-d'],
             [['status'], 'in', 'range' => array_column(DocumentStatus::cases(), 'value')],
             [['doc_number'], 'string', 'max' => 50],
+            [['doc_number'], 'unique'],
             [['total_amount'], 'number'],
+        ];
+    }
+
+    public function attributeLabels(): array
+    {
+        return [
+            'id' => 'ID',
+            'doc_number' => 'Номер документа',
+            'doc_date' => 'Дата',
+            'supplier_id' => 'Поставщик',
+            'warehouse_id' => 'Склад',
+            'status' => 'Статус',
+            'total_amount' => 'Сумма',
+            'created_by' => 'Создал',
+            'created_at' => 'Создан',
+            'posted_at' => 'Проведён',
         ];
     }
 

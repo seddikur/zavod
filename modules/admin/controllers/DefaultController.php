@@ -71,8 +71,11 @@ class DefaultController extends AdminController
      */
     public function actionIndex(): string
     {
+        $charts = require Yii::getAlias('@app/modules/admin/data/dashboard-charts.php');
+
         return $this->render('index', [
             'admin' => Yii::$app->adminUser->identity,
+            'charts' => $charts,
         ]);
     }
 }

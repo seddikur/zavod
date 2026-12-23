@@ -23,10 +23,28 @@ class AdjustmentItem extends ActiveRecord
     public function rules(): array
     {
         return [
-            [['adjustment_id', 'material_id', 'quantity', 'unit_id'], 'required'],
+            [['material_id', 'quantity', 'unit_id'], 'required'],
+            [['adjustment_id'], 'required', 'on' => self::SCENARIO_DEFAULT],
             [['adjustment_id', 'material_id', 'unit_id'], 'integer'],
             [['quantity'], 'number'],
             ['quantity', 'compare', 'compareValue' => 0, 'operator' => '!=', 'message' => 'Количество не может быть 0.'],
+        ];
+    }
+
+    public function scenarios(): array
+    {
+        $scenarios = parent::scenarios();
+        $scenarios['form'] = ['material_id', 'quantity', 'unit_id'];
+
+        return $scenarios;
+    }
+
+    public function attributeLabels(): array
+    {
+        return [
+            'material_id' => 'Материал',
+            'quantity' => 'Количество',
+            'unit_id' => 'Единица',
         ];
     }
 }

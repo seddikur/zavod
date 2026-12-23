@@ -135,6 +135,34 @@
                 });
             }
 
+            wrap.addEventListener('change', function (e) {
+                var select = e.target.closest('[data-cc-recipe-material]');
+                if (!select) {
+                    return;
+                }
+                var row = select.closest('[data-cc-item-row]');
+                if (!row) {
+                    return;
+                }
+                var options = {};
+                try {
+                    options = JSON.parse(wrap.getAttribute('data-cc-item-rows-options') || '{}');
+                } catch (err) {
+                    options = {};
+                }
+                var meta = (options.materialMeta || {})[select.value] || null;
+                var unitLabel = row.querySelector('[data-cc-recipe-unit-label]');
+                var unitInput = row.querySelector('[data-cc-recipe-unit-id]');
+                if (meta) {
+                    if (unitLabel) {
+                        unitLabel.textContent = meta.unit;
+                    }
+                    if (unitInput) {
+                        unitInput.value = String(meta.unitId);
+                    }
+                }
+            });
+
             wrap.addEventListener('click', function (e) {
                 var removeBtn = e.target.closest('[data-cc-item-row-remove]');
                 if (!removeBtn) {
@@ -157,10 +185,28 @@
         });
     }
 
+    function initMaterialDensityToggle() {
+        var unitSelect = document.getElementById('material-unit-id');
+        var wrap = document.getElementById('material-density-wrap');
+        if (!unitSelect || !wrap) {
+            return;
+        }
+        var volumeIds = window.ccVolumeUnitIds || [];
+
+        function sync() {
+            var isVolume = volumeIds.indexOf(parseInt(unitSelect.value, 10)) !== -1;
+            wrap.style.display = isVolume ? '' : 'none';
+        }
+
+        unitSelect.addEventListener('change', sync);
+        sync();
+    }
+
     function boot() {
         initSidebarToggle();
         initCrudDeleteConfirm();
         initDocumentItemRows();
+        initMaterialDensityToggle();
     }
 
     if (document.readyState === 'loading') {

@@ -29,7 +29,7 @@ class Recipe extends ActiveRecord
             'id' => 'ID',
             'code' => 'Код рецепта',
             'name' => 'Название смеси',
-            'output_quantity' => 'База расчёта (кг)',
+            'output_quantity' => 'База расчёта',
             'output_unit_id' => 'Ед. базы',
             'recipe_date' => 'Дата рецепта',
             'is_active' => 'Активен',

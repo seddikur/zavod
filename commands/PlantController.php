@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\commands;
 
 use app\services\inventory\AsphaltPresetSeeder;
+use app\services\inventory\ConcretePresetSeeder;
 use yii\console\Controller;
 use yii\console\ExitCode;
 
@@ -31,6 +32,16 @@ class PlantController extends Controller
     public function actionSeedAsphalt(): int
     {
         (new AsphaltPresetSeeder())->seed((bool) $this->force);
+
+        return ExitCode::OK;
+    }
+
+    /**
+     * Загрузить справочники пресета «бетон».
+     */
+    public function actionSeedConcrete(): int
+    {
+        (new ConcretePresetSeeder())->seed((bool) $this->force);
 
         return ExitCode::OK;
     }

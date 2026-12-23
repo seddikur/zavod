@@ -14,17 +14,31 @@ final class UnitRegistry
     private static bool $dbSynced = false;
 
     /**
-     * @return array<int, array{id: int, code: string, name: string, short_name: string, base_unit_id: int|null, factor: string}>
+     * @return array<int, array{id: int, code: string, name: string, short_name: string, base_unit_id: int|null, factor: string, dimension?: string}>
      */
     public static function all(): array
     {
         $units = Yii::$app->params['units'] ?? null;
         if (!is_array($units)) {
-            /** @var array<int, array{id: int, code: string, name: string, short_name: string, base_unit_id: int|null, factor: string}> $units */
+            /** @var array<int, array{id: int, code: string, name: string, short_name: string, base_unit_id: int|null, factor: string, dimension?: string}> $units */
             $units = require Yii::getAlias('@app/config/units.php');
         }
 
         return $units;
+    }
+
+    /**
+     * @return array{id: int, code: string, name: string, short_name: string, base_unit_id: int|null, factor: string, dimension?: string}
+     * @throws InventoryException
+     */
+    public static function get(int $id): array
+    {
+        $units = self::all();
+        if (!isset($units[$id])) {
+            throw new InventoryException('Неизвестная единица измерения #' . $id);
+        }
+
+        return $units[$id];
     }
 
     /**
@@ -51,8 +65,23 @@ final class UnitRegistry
 
     public static function kgId(): int
     {
+        return self::idByCode('kg');
+    }
+
+    public static function literId(): int
+    {
+        return self::idByCode('l');
+    }
+
+    public static function cubicMeterId(): int
+    {
+        return self::idByCode('m3');
+    }
+
+    public static function idByCode(string $code): int
+    {
         foreach (self::all() as $id => $unit) {
-            if ($unit['code'] === 'kg') {
+            if ($unit['code'] === $code) {
                 return (int) $id;
             }
         }
@@ -62,9 +91,16 @@ final class UnitRegistry
         return (int) ($ids[0] ?? 1);
     }
 
+    public static function isVolume(int $unitId): bool
+    {
+        $units = self::all();
+
+        return isset($units[$unitId]) && (($units[$unitId]['dimension'] ?? 'mass') === 'volume');
+    }
+
     /**
-     * Гарантирует наличие фиксированных единиц в таблице units,
-     * чтобы внешние ключи БД (materials.unit_id и др.) не падали на пустой базе.
+     * Синхронизирует фиксированные единицы с таблицей units,
+     * чтобы внешние ключи БД (materials.unit_id и др.) совпадали со справочником.
      */
     public static function ensureDbRows(): void
     {
@@ -73,30 +109,31 @@ final class UnitRegistry
         }
 
         $units = self::all();
-        $ids = array_map('intval', array_keys($units));
-        if ($ids === []) {
+        if ($units === []) {
             self::$dbSynced = true;
 
             return;
         }
 
         $db = Yii::$app->db;
-        $existing = $db->createCommand(
-            'SELECT id FROM {{%units}} WHERE id IN (' . implode(',', $ids) . ')'
-        )->queryColumn();
-        $existingMap = array_flip(array_map('intval', $existing));
-
         foreach ($units as $id => $unit) {
-            if (isset($existingMap[(int) $id])) {
-                continue;
-            }
-            $db->createCommand()->insert('{{%units}}', [
-                'id' => (int) $id,
+            $exists = $db->createCommand(
+                'SELECT id FROM {{%units}} WHERE id = :id',
+                [':id' => (int) $id],
+            )->queryScalar();
+
+            $row = [
                 'name' => $unit['name'],
                 'short_name' => $unit['short_name'],
                 'base_unit_id' => $unit['base_unit_id'],
                 'factor' => $unit['factor'],
-            ])->execute();
+            ];
+
+            if ($exists === false) {
+                $db->createCommand()->insert('{{%units}}', ['id' => (int) $id] + $row)->execute();
+            } else {
+                $db->createCommand()->update('{{%units}}', $row, ['id' => (int) $id])->execute();
+            }
         }
 
         self::$dbSynced = true;

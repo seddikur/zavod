@@ -11,6 +11,7 @@ use app\models\inventory\ReceiptItem;
 use app\models\inventory\Supplier;
 use app\models\inventory\Warehouse;
 use app\services\inventory\InventoryException;
+use app\services\inventory\ItemQuantity;
 use app\services\inventory\ReceiptPostingService;
 use app\services\inventory\ReversalService;
 use app\services\inventory\UnitRegistry;
@@ -63,7 +64,7 @@ class ReceiptController extends AdminController
             'status' => DocumentStatus::Draft->value,
             'created_by' => (int) Yii::$app->adminUser->id,
         ]);
-        $itemRows = [new ReceiptItem()];
+        $itemRows = [$this->newFormItem()];
 
         if (Yii::$app->request->isPost) {
             $model->load(Yii::$app->request->post());
@@ -73,6 +74,9 @@ class ReceiptController extends AdminController
                 Yii::$app->session->setFlash('success', 'Приход создан.');
 
                 return $this->redirect(['view', 'id' => $model->id]);
+            }
+            if (!Yii::$app->session->hasFlash('error')) {
+                $this->flashValidationErrors($model, $itemRows);
             }
         }
 
@@ -97,7 +101,12 @@ class ReceiptController extends AdminController
 
         $itemRows = $model->items;
         if ($itemRows === []) {
-            $itemRows = [new ReceiptItem()];
+            $itemRows = [$this->newFormItem()];
+        } else {
+            ItemQuantity::presentAllFromKg($itemRows);
+            foreach ($itemRows as $row) {
+                $row->setScenario('form');
+            }
         }
 
         if (Yii::$app->request->isPost) {
@@ -107,6 +116,9 @@ class ReceiptController extends AdminController
                 Yii::$app->session->setFlash('success', 'Приход обновлён.');
 
                 return $this->redirect(['view', 'id' => $model->id]);
+            }
+            if (!Yii::$app->session->hasFlash('error')) {
+                $this->flashValidationErrors($model, $itemRows);
             }
         }
 
@@ -170,10 +182,18 @@ class ReceiptController extends AdminController
     private function saveWithItems(Receipt $model, array $itemRows, bool $isNew): bool
     {
         UnitRegistry::ensureDbRows();
+        try {
+            ItemQuantity::convertAllToKg($itemRows);
+        } catch (InventoryException $e) {
+            Yii::$app->session->setFlash('error', $e->getMessage());
+
+            return false;
+        }
         $tx = Yii::$app->db->beginTransaction();
         try {
             if (!$model->save()) {
                 $tx->rollBack();
+                ItemQuantity::presentAllFromKg($itemRows);
 
                 return false;
             }
@@ -183,9 +203,11 @@ class ReceiptController extends AdminController
             $total = '0.00';
             foreach ($itemRows as $row) {
                 $row->receipt_id = (int) $model->id;
+                $row->setScenario(ReceiptItem::SCENARIO_DEFAULT);
                 $row->beforeValidate();
                 if (!$row->save()) {
                     $tx->rollBack();
+                    ItemQuantity::presentAllFromKg($itemRows);
 
                     return false;
                 }
@@ -199,6 +221,7 @@ class ReceiptController extends AdminController
         } catch (\Throwable $e) {
             $tx->rollBack();
             Yii::$app->session->setFlash('error', $e->getMessage());
+            ItemQuantity::presentAllFromKg($itemRows);
 
             return false;
         }
@@ -225,12 +248,16 @@ class ReceiptController extends AdminController
             if (empty($row['material_id']) && empty($row['quantity'])) {
                 continue;
             }
-            $item = new ReceiptItem();
+            $item = $this->newFormItem();
             $item->load($row, '');
+            if (empty($item->unit_id) && !empty($item->material_id)) {
+                $material = Material::findOne((int) $item->material_id);
+                $item->unit_id = $material !== null ? (int) $material->unit_id : UnitRegistry::kgId();
+            }
             $models[] = $item;
         }
 
-        return $models === [] ? [new ReceiptItem()] : $models;
+        return $models === [] ? [$this->newFormItem()] : $models;
     }
 
     /**
@@ -238,13 +265,49 @@ class ReceiptController extends AdminController
      */
     private function validateItems(array $rows): bool
     {
+        $hasFilledRow = false;
+        $valid = true;
         foreach ($rows as $row) {
+            if (empty($row->material_id) && ($row->quantity === null || $row->quantity === '')) {
+                continue;
+            }
+            $hasFilledRow = true;
             if (!$row->validate()) {
-                return false;
+                $valid = false;
             }
         }
 
-        return true;
+        return $hasFilledRow && $valid;
+    }
+
+    private function newFormItem(): ReceiptItem
+    {
+        $item = new ReceiptItem();
+        $item->setScenario('form');
+        $item->unit_id = UnitRegistry::kgId();
+
+        return $item;
+    }
+
+    /**
+     * @param ReceiptItem[] $itemRows
+     */
+    private function flashValidationErrors(Receipt $model, array $itemRows): void
+    {
+        $messages = [];
+        foreach ($model->getFirstErrors() as $error) {
+            $messages[] = $error;
+        }
+        foreach ($itemRows as $i => $row) {
+            foreach ($row->getFirstErrors() as $error) {
+                $messages[] = 'Строка ' . ($i + 1) . ': ' . $error;
+            }
+        }
+        if ($messages === []) {
+            $messages[] = 'Добавьте хотя бы одну строку: материал и количество.';
+        }
+
+        Yii::$app->session->setFlash('error', implode(' ', $messages));
     }
 
     /**

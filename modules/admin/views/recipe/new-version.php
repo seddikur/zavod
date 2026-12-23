@@ -18,5 +18,5 @@ echo $this->render('/_partials/page-header', [
 ]);
 
 $this->beginContent('@app/modules/admin/views/_partials/crud-card.php');
-echo $this->render('_form', compact('model', 'itemRows', 'materials', 'units', 'warehouses', 'defaultKgUnitId'));
+echo $this->render('_form', compact('model', 'itemRows', 'materials', 'units', 'warehouses', 'defaultKgUnitId', 'materialMeta'));
 $this->endContent();

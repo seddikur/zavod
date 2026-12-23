@@ -9,12 +9,14 @@ declare(strict_types=1);
 /** @var array<int, string> $units */
 /** @var array<int, string> $warehouses */
 /** @var int $defaultKgUnitId */
+/** @var array<int, array{unitId: int, unit: string}> $materialMeta */
 
 use app\services\inventory\RecipeBatchConfig;
 use yii\bootstrap5\ActiveForm;
 use yii\bootstrap5\Html;
 
-$recipeBatchLabel = RecipeBatchConfig::batchKgLabel();
+$recipeBatchLabel = RecipeBatchConfig::batchLabel();
+$materialMeta = $materialMeta ?? [];
 
 $formConfig = require Yii::getAlias('@app/modules/admin/views/_partials/cc-form-config.php');
 $formConfig['options']['id'] = 'recipe-form';
@@ -39,9 +41,14 @@ $formConfig['options']['id'] = 'recipe-form';
 </div>
 
 <p class="text-muted small mb-0 mt-2">
-    Состав задаётся на партию <strong><?= Html::encode($recipeBatchLabel) ?></strong>
-    (параметр <code>recipeComponentBatchKg</code> в <code>config/inventory.php</code>).
-    Сумма килограмм по всем материалам должна быть ровно <?= Html::encode($recipeBatchLabel) ?>.
+    <?php if (RecipeBatchConfig::isConcrete()): ?>
+        Состав задаётся на <strong><?= Html::encode($recipeBatchLabel) ?></strong> бетона.
+        Цемент, песок и щебень — в кг, вода — в литрах. В учёте всё хранится в кг.
+    <?php else: ?>
+        Состав задаётся на партию <strong><?= Html::encode($recipeBatchLabel) ?></strong>
+        (параметр <code>recipeComponentBatchKg</code> в <code>config/inventory.php</code>).
+        Сумма килограмм по всем материалам должна быть ровно <?= Html::encode($recipeBatchLabel) ?>.
+    <?php endif; ?>
 </p>
 
 <h3 class="h6 mt-4 mb-0">Состав смеси</h3>
@@ -51,6 +58,7 @@ $formConfig['options']['id'] = 'recipe-form';
     'materials' => $materials,
     'warehouses' => $warehouses,
     'defaultKgUnitId' => $defaultKgUnitId,
+    'materialMeta' => $materialMeta,
     'recipeBatchLabel' => $recipeBatchLabel,
 ]) ?>
 

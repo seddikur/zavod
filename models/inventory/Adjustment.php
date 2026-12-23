@@ -34,6 +34,22 @@ class Adjustment extends ActiveRecord
             [['reason'], 'string'],
             [['status'], 'in', 'range' => array_column(AdjustmentStatus::cases(), 'value')],
             [['doc_number'], 'string', 'max' => 50],
+            [['doc_number'], 'unique'],
+        ];
+    }
+
+    public function attributeLabels(): array
+    {
+        return [
+            'id' => 'ID',
+            'doc_number' => 'Номер документа',
+            'doc_date' => 'Дата',
+            'warehouse_id' => 'Склад',
+            'reason' => 'Причина',
+            'status' => 'Статус',
+            'created_by' => 'Создал',
+            'created_at' => 'Создан',
+            'posted_at' => 'Проведён',
         ];
     }
 

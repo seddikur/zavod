@@ -6,11 +6,13 @@ declare(strict_types=1);
 /** @var app\modules\admin\models\inventory\ProductionOrderSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
+use app\modules\admin\widgets\CrudIndexWidget;
+
 $documentStatusFilter = require __DIR__ . '/../_partials/document-status-filter.php';
 
 $this->title = 'Отгрузки';
 
-echo $this->render('/_partials/inventory-crud-index', [
+echo CrudIndexWidget::widget([
     'title' => $this->title,
     'createLabel' => '+ Отгрузка',
     'pjaxId' => 'production-order-pjax',

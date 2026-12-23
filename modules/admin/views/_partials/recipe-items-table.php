@@ -3,26 +3,30 @@
 declare(strict_types=1);
 
 /**
- * Построчный состав рецепта (материал + кг на норму выпуска).
+ * Построчный состав рецепта (материал + количество в единице материала).
  *
  * @var yii\web\View $this
  * @var app\models\inventory\RecipeItem[] $itemRows
  * @var array<int, string> $materials
  * @var array<int, string> $warehouses
  * @var int $defaultKgUnitId
+ * @var array<int, array{unitId: int, unit: string}> $materialMeta
  * @var string|null $recipeBatchLabel
  */
 
 use app\models\inventory\RecipeItem;
+use app\services\inventory\UnitRegistry;
 use yii\bootstrap5\Html;
 use yii\helpers\Json;
 
 $rowPrefix = 'RecipeItem';
 $recipeBatchLabel = $recipeBatchLabel ?? null;
+$materialMeta = $materialMeta ?? [];
 $optionsJson = Json::htmlEncode([
     'materials' => $materials,
     'warehouses' => $warehouses,
     'kgUnitId' => $defaultKgUnitId,
+    'materialMeta' => $materialMeta,
 ]);
 
 $renderRow = static function (
@@ -31,9 +35,15 @@ $renderRow = static function (
     array $materials,
     array $warehouses,
     int $defaultKgUnitId,
+    array $materialMeta,
     string $rowPrefix,
 ): string {
     $name = static fn (string $attr): string => $rowPrefix . '[' . $index . '][' . $attr . ']';
+    $unitId = (int) ($row->unit_id ?: $defaultKgUnitId);
+    if (!empty($row->material_id) && isset($materialMeta[(int) $row->material_id])) {
+        $unitId = (int) $materialMeta[(int) $row->material_id]['unitId'];
+    }
+    $unitLabel = $materialMeta[(int) $row->material_id]['unit'] ?? UnitRegistry::shortName($unitId);
 
     ob_start();
     ?>
@@ -47,6 +57,7 @@ $renderRow = static function (
                     'class' => 'form-select',
                     'name' => $name('material_id'),
                     'prompt' => '— выберите материал —',
+                    'data-cc-recipe-material' => '1',
                 ],
             ) ?>
         </td>
@@ -59,6 +70,7 @@ $renderRow = static function (
                 'placeholder' => '0.00',
             ]) ?>
         </td>
+        <td style="width: 64px" data-cc-recipe-unit-label><?= Html::encode($unitLabel) ?></td>
         <td>
             <?= Html::activeDropDownList(
                 $row,
@@ -83,7 +95,7 @@ $renderRow = static function (
                 ],
             ) ?>
         </td>
-        <?= Html::hiddenInput($name('unit_id'), (string) ($row->unit_id ?: $defaultKgUnitId)) ?>
+        <?= Html::hiddenInput($name('unit_id'), (string) $unitId, ['data-cc-recipe-unit-id' => '1']) ?>
     </tr>
     <?php
 
@@ -102,9 +114,10 @@ $templateRow = new RecipeItem(['unit_id' => $defaultKgUnitId]);
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
         <p class="text-muted small mb-0">
             <?php if ($recipeBatchLabel !== null): ?>
-                Килограммы каждого материала на партию <strong><?= Html::encode($recipeBatchLabel) ?></strong>.
+                Количество каждого материала на <strong><?= Html::encode($recipeBatchLabel) ?></strong>
+                в единице карточки материала.
             <?php else: ?>
-                Килограммы каждого материала на партию из настройки.
+                Количество каждого материала на партию из настройки, в единице карточки материала.
             <?php endif; ?>
         </p>
         <?= Html::button('+ Добавить материал', [
@@ -118,19 +131,20 @@ $templateRow = new RecipeItem(['unit_id' => $defaultKgUnitId]);
             <thead>
             <tr>
                 <th>Материал</th>
-                <th>Кг</th>
+                <th>Кол-во</th>
+                <th>Ед.</th>
                 <th>Склад списания</th>
                 <th></th>
             </tr>
             </thead>
             <tbody data-cc-item-rows-body>
             <?php foreach ($itemRows as $i => $row): ?>
-                <?= $renderRow((string) $i, $row, $materials, $warehouses, $defaultKgUnitId, $rowPrefix) ?>
+                <?= $renderRow((string) $i, $row, $materials, $warehouses, $defaultKgUnitId, $materialMeta, $rowPrefix) ?>
             <?php endforeach; ?>
             </tbody>
         </table>
     </div>
     <template data-cc-item-row-tpl>
-        <?= $renderRow('__index__', $templateRow, $materials, $warehouses, $defaultKgUnitId, $rowPrefix) ?>
+        <?= $renderRow('__index__', $templateRow, $materials, $warehouses, $defaultKgUnitId, $materialMeta, $rowPrefix) ?>
     </template>
 </div>

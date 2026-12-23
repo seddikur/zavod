@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 /** @var yii\web\View $this */
 /** @var app\models\AdminUser|null $admin */
+/** @var array<string, array{id: string, title: string, subtitle: string, unit: string, labels: array<int, string>, datasets: array<int, array{label: string, data: array<int, int|float>}>}> $charts */
 
+use app\modules\admin\assets\DashboardAsset;
 use yii\helpers\Html;
+use yii\helpers\Json;
 use yii\helpers\Url;
+
+DashboardAsset::register($this);
 
 $this->title = 'Дашборд';
 $admin = $admin ?? Yii::$app->adminUser->identity;
+$charts = $charts ?? [];
 
 $cards = [
     [
@@ -57,6 +63,26 @@ $cards = [
         </div>
     </div>
 
+    <div class="row g-3 mb-3">
+        <?php foreach ($charts as $chart): ?>
+            <div class="col-xl-6">
+                <div class="card cc-card cc-chart-card h-100">
+                    <div class="card-body p-4">
+                        <h2 class="h5 fw-bold mb-1"><?= Html::encode($chart['title']) ?></h2>
+                        <p class="text-body-secondary small mb-3"><?= Html::encode($chart['subtitle']) ?></p>
+                        <div class="cc-chart">
+                            <canvas
+                                id="<?= Html::encode($chart['id']) ?>"
+                                role="img"
+                                aria-label="<?= Html::encode($chart['title']) ?>"
+                            ></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+
     <div class="row g-3">
         <?php foreach ($cards as $card): ?>
             <div class="col-md-6 col-xl-3">
@@ -73,3 +99,4 @@ $cards = [
         <?php endforeach; ?>
     </div>
 </div>
+<script type="application/json" id="admin-dashboard-chart-data"><?= Json::htmlEncode($charts) ?></script>

@@ -9,6 +9,7 @@ use yii\helpers\Url;
 
 $t = Yii::$app->params['site'];
 $action = Yii::$app->controller->action->id ?? '';
+$ctaHref = Url::to(['/site/index', '#' => 'contacts']);
 
 $nav = [
     [
@@ -38,7 +39,7 @@ $nav = [
     ],
     [
         'label' => $t['nav']['contacts'],
-        'url' => Url::to(['/site/index', '#' => 'contacts']),
+        'url' => $ctaHref,
         'active' => false,
     ],
 ];
@@ -46,17 +47,38 @@ $nav = [
 <header class="header">
     <div class="container header__inner">
         <?= $this->render('_logo', ['brand' => $t['common']['brand']]) ?>
-        <nav class="nav" aria-label="Основная навигация">
-            <?php foreach ($nav as $item): ?>
-                <a href="<?= Html::encode($item['url']) ?>"<?= $item['active'] ? ' class="is-active"' : '' ?>>
-                    <?= Html::encode($item['label']) ?>
-                </a>
-            <?php endforeach ?>
-        </nav>
+        <?= $this->render('_nav', ['nav' => $nav, 'class' => 'nav']) ?>
         <div class="header__actions">
-            <a href="<?= Html::encode(Url::to(['/site/index', '#' => 'contacts'])) ?>" class="btn btn--accent">
+            <a href="<?= Html::encode($ctaHref) ?>" class="btn btn--accent">
                 <?= Html::encode($t['nav']['ctaHeader']) ?>
             </a>
+            <button
+                type="button"
+                class="nav-toggle"
+                aria-controls="site-nav"
+                aria-expanded="false"
+                aria-label="Открыть меню"
+            >
+                <span class="nav-toggle__bars" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
         </div>
     </div>
 </header>
+<div class="nav-drawer" id="site-nav" hidden>
+    <div class="nav-drawer__backdrop" data-nav-close></div>
+    <div
+        class="nav-drawer__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Меню сайта"
+    >
+        <?= $this->render('_nav', ['nav' => $nav, 'class' => 'nav-drawer__nav']) ?>
+        <a href="<?= Html::encode($ctaHref) ?>" class="btn btn--accent btn--block">
+            <?= Html::encode($t['nav']['ctaHeader']) ?>
+        </a>
+    </div>
+</div>

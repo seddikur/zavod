@@ -25,7 +25,7 @@ class MaterialSearch extends Model
 
     public function search(array $params): ActiveDataProvider
     {
-        $query = Material::find();
+        $query = Material::find()->with('category');
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
             'pagination' => ['pageSize' => 20],

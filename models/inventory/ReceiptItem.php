@@ -25,15 +25,43 @@ class ReceiptItem extends ActiveRecord
     public function rules(): array
     {
         return [
-            [['receipt_id', 'material_id', 'quantity', 'unit_id'], 'required'],
+            [['material_id', 'quantity', 'unit_id', 'price'], 'required'],
+            [['receipt_id'], 'required', 'on' => self::SCENARIO_DEFAULT],
             [['receipt_id', 'material_id', 'unit_id'], 'integer'],
-            [['quantity', 'price', 'amount'], 'number'],
+            [['quantity'], 'number', 'min' => 0.01],
+            [['price', 'amount'], 'number', 'min' => 0],
+        ];
+    }
+
+    public function scenarios(): array
+    {
+        $scenarios = parent::scenarios();
+        $scenarios['form'] = ['material_id', 'quantity', 'unit_id', 'price', 'amount'];
+
+        return $scenarios;
+    }
+
+    public function attributeLabels(): array
+    {
+        return [
+            'material_id' => 'Материал',
+            'quantity' => 'Количество',
+            'unit_id' => 'Единица',
+            'price' => 'Цена за кг',
+            'amount' => 'Сумма',
         ];
     }
 
     public function beforeValidate(): bool
     {
-        if (parent::beforeValidate() && $this->quantity !== null && $this->price !== null) {
+        if (!parent::beforeValidate()) {
+            return false;
+        }
+
+        if ($this->price === null || $this->price === '') {
+            $this->price = '0.00';
+        }
+        if ($this->quantity !== null && $this->quantity !== '' && $this->price !== null) {
             $this->amount = bcmul((string) $this->quantity, (string) $this->price, 2);
         }
 

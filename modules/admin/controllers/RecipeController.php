@@ -9,6 +9,7 @@ use app\models\inventory\Recipe;
 use app\models\inventory\RecipeItem;
 use app\models\inventory\Warehouse;
 use app\services\inventory\InventoryException;
+use app\services\inventory\ItemQuantity;
 use app\services\inventory\RecipeBatchConfig;
 use app\services\inventory\RecipeVersionService;
 use app\services\inventory\UnitRegistry;
@@ -67,7 +68,7 @@ class RecipeController extends AdminController
             $model->load(Yii::$app->request->post());
             RecipeBatchConfig::applyOutputDefaults($model);
             $itemRows = $this->loadItemRows(Yii::$app->request->post('RecipeItem', []));
-            if ($model->validate() && $this->validateItems($itemRows)) {
+            if ($model->validate() && $this->validateItems($itemRows) && $this->convertItemsToKg($itemRows)) {
                 try {
                     UnitRegistry::ensureDbRows();
                     $service = new RecipeVersionService();
@@ -77,6 +78,7 @@ class RecipeController extends AdminController
                     return $this->redirect(['view', 'id' => $recipe->id]);
                 } catch (InventoryException $e) {
                     Yii::$app->session->setFlash('error', $e->getMessage());
+                    ItemQuantity::presentAllFromKg($itemRows);
                 }
             }
         }
@@ -88,6 +90,7 @@ class RecipeController extends AdminController
             'units' => $this->unitList(),
             'warehouses' => $this->warehouseList(),
             'defaultKgUnitId' => $this->defaultKgUnitId(),
+            'materialMeta' => $this->materialMeta(),
         ]);
     }
 
@@ -103,13 +106,15 @@ class RecipeController extends AdminController
         $itemRows = $model->items;
         if ($itemRows === []) {
             $itemRows = $this->emptyRecipeItems(1);
+        } else {
+            ItemQuantity::presentAllFromKg($itemRows);
         }
 
         if (Yii::$app->request->isPost) {
             $model->load(Yii::$app->request->post());
             RecipeBatchConfig::applyOutputDefaults($model);
             $itemRows = $this->loadItemRows(Yii::$app->request->post('RecipeItem', []));
-            if ($model->validate() && $this->validateItems($itemRows)) {
+            if ($model->validate() && $this->validateItems($itemRows) && $this->convertItemsToKg($itemRows)) {
                 UnitRegistry::ensureDbRows();
                 $tx = Yii::$app->db->beginTransaction();
                 try {
@@ -130,6 +135,7 @@ class RecipeController extends AdminController
                 } catch (\Throwable $e) {
                     $tx->rollBack();
                     Yii::$app->session->setFlash('error', $e->getMessage());
+                    ItemQuantity::presentAllFromKg($itemRows);
                 }
             }
         }
@@ -141,6 +147,7 @@ class RecipeController extends AdminController
             'units' => $this->unitList(),
             'warehouses' => $this->warehouseList(),
             'defaultKgUnitId' => $this->defaultKgUnitId(),
+            'materialMeta' => $this->materialMeta(),
         ]);
     }
 
@@ -152,12 +159,13 @@ class RecipeController extends AdminController
         $model->is_active = true;
         RecipeBatchConfig::applyOutputDefaults($model);
         $itemRows = $current->items;
+        ItemQuantity::presentAllFromKg($itemRows);
 
         if (Yii::$app->request->isPost) {
             $model->load(Yii::$app->request->post());
             RecipeBatchConfig::applyOutputDefaults($model);
             $itemRows = $this->loadItemRows(Yii::$app->request->post('RecipeItem', []));
-            if ($model->validate() && $this->validateItems($itemRows)) {
+            if ($model->validate() && $this->validateItems($itemRows) && $this->convertItemsToKg($itemRows)) {
                 try {
                     UnitRegistry::ensureDbRows();
                     $service = new RecipeVersionService();
@@ -171,6 +179,7 @@ class RecipeController extends AdminController
                     return $this->redirect(['view', 'id' => $recipe->id]);
                 } catch (InventoryException $e) {
                     Yii::$app->session->setFlash('error', $e->getMessage());
+                    ItemQuantity::presentAllFromKg($itemRows);
                 }
             }
         }
@@ -183,6 +192,7 @@ class RecipeController extends AdminController
             'units' => $this->unitList(),
             'warehouses' => $this->warehouseList(),
             'defaultKgUnitId' => $this->defaultKgUnitId(),
+            'materialMeta' => $this->materialMeta(),
         ]);
     }
 
@@ -254,9 +264,32 @@ class RecipeController extends AdminController
             return false;
         }
 
+        return true;
+    }
+
+    /**
+     * @param RecipeItem[] $rows
+     */
+    private function convertItemsToKg(array $rows): bool
+    {
+        try {
+            foreach ($rows as $row) {
+                $material = Material::findOne((int) $row->material_id);
+                if ($material !== null) {
+                    $row->unit_id = (int) $material->unit_id;
+                }
+            }
+            ItemQuantity::convertAllToKg($rows);
+        } catch (InventoryException $e) {
+            Yii::$app->session->setFlash('error', $e->getMessage());
+
+            return false;
+        }
+
         $sumError = RecipeBatchConfig::validateComponentSum($rows);
         if ($sumError !== null) {
             Yii::$app->session->setFlash('error', $sumError);
+            ItemQuantity::presentAllFromKg($rows);
 
             return false;
         }
@@ -308,6 +341,22 @@ class RecipeController extends AdminController
     private function materialList(): array
     {
         return ArrayHelper::map(Material::find()->where(['is_active' => 1])->orderBy('name')->all(), 'id', 'name');
+    }
+
+    /**
+     * @return array<int, array{unitId: int, unit: string}>
+     */
+    private function materialMeta(): array
+    {
+        $meta = [];
+        foreach (Material::find()->where(['is_active' => 1])->all() as $material) {
+            $meta[(int) $material->id] = [
+                'unitId' => (int) $material->unit_id,
+                'unit' => UnitRegistry::shortName((int) $material->unit_id),
+            ];
+        }
+
+        return $meta;
     }
 
     /**

@@ -17,8 +17,11 @@ class SiteAsset extends AssetBundle
     public $baseUrl = '@web';
     public $css = [
         'css/landing.css',
+        'css/landing-nav.css',
     ];
-    public $js = [];
+    public $js = [
+        'js/landing-nav.js',
+    ];
     public $jsOptions = [
         'position' => View::POS_END,
     ];
